@@ -10,10 +10,20 @@ All results are from a SIMULATED lossy channel, not a real model.
 
 import argparse
 import json
+import os
 import sys
 
 from . import core
 from .src.runner import DEFAULT_CORPUS_PATH, DEFAULT_DEPTH, load_corpus
+
+
+def _shown(path: str) -> str:
+    """Path as shown in output: relative to the cwd when possible, never an absolute home path."""
+    try:
+        rel = os.path.relpath(path)
+    except ValueError:
+        return os.path.basename(path)
+    return os.path.basename(path) if rel.startswith("..") else rel
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -50,15 +60,15 @@ def main(argv=None) -> int:
             cases = core.load_cases(args.cases)
             signals = [c["text"] for c in cases]
             cases_out = [core.evaluate_case(c, args.depth, args.drift, args.seed) for c in cases]
-            input_desc = {"cases": args.cases}
+            input_desc = {"cases": _shown(args.cases)}
         elif args.text_file:
             with open(args.text_file, "r", encoding="utf-8") as f:
                 signals = [f.read()]
-            input_desc = {"text_file": args.text_file}
+            input_desc = {"text_file": _shown(args.text_file)}
         else:
             path = args.corpus or DEFAULT_CORPUS_PATH
             signals = [e["signal"] for e in load_corpus(path)]
-            input_desc = {"corpus": path}
+            input_desc = {"corpus": _shown(path)}
     except (OSError, ValueError, KeyError) as exc:
         print(f"input error: {exc}", file=sys.stderr)
         return 3
