@@ -189,8 +189,11 @@ def fidelity_nli_proxy(original: Set[str], transformed: Set[str]) -> float:
     trans_keys = _extract_key_terms(trans_text)
     
     if not orig_keys:
-        # No structural terms to check — can't assess, return neutral
-        return 0.5
+        # No listed structural terms to check. Identical commitment sets are
+        # trivially entailed (reflexivity: F(S, S) = 1); otherwise the proxy
+        # cannot assess the pair and returns neutral. Which phrases should count
+        # as structural terms is an open research question (PARTICIPATE.md).
+        return 1.0 if original == transformed else 0.5
     
     # What fraction of original key terms survived?
     preserved = len(orig_keys & trans_keys)

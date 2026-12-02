@@ -58,6 +58,28 @@ def load_corpus(path: str = DEFAULT_CORPUS_PATH) -> List[Dict]:
     return data['canonical_signals']
 
 
+def corpus_annotation_mismatches(corpus: Optional[List[Dict]] = None) -> List[Dict]:
+    """Signals whose `expected_commitments` annotation disagrees with the extractor.
+
+    `expected_commitments` is the corpus author's count. It is not used by the
+    protocol, so a mismatch does not change results, but it is the only record
+    of what the corpus was written to contain. Each entry is
+    {index, category, expected, extracted}. Whether the annotation or the
+    extractor is right is an open research question (which clauses are
+    commitments); this function only makes the disagreement visible and testable.
+    """
+    corpus = load_corpus() if corpus is None else corpus
+    out = []
+    for i, entry in enumerate(corpus):
+        if 'expected_commitments' not in entry:
+            continue
+        n = len(extract_commitment_texts(entry['signal']))
+        if n != entry['expected_commitments']:
+            out.append({'index': i, 'category': entry.get('category'),
+                        'expected': entry['expected_commitments'], 'extracted': n})
+    return out
+
+
 # ---------------------------------------------------------------------------
 # Single signal test
 # ---------------------------------------------------------------------------
@@ -70,12 +92,21 @@ def run_recursion(
     threshold: float = DEFAULT_THRESHOLD,
     target_ratio: float = DEFAULT_TARGET_RATIO,
     max_retries: int = DEFAULT_MAX_RETRIES,
+    gate=None,
 ) -> LineageChain:
     """
     Run recursive compression on a single signal.
+
+    `enforce=True` wraps `backend` in the real CommitmentGate. A pre-built
+    `gate` (any object with the CommitmentGate.compress signature, e.g. a
+    control gate from controls.py) overrides that. Baseline and enforced runs
+    must use the same backend class and parameters: the gate is the only
+    difference between them.
     
     Returns a LineageChain with full provenance records.
     """
+    if hasattr(backend, 'reset'):
+        backend.reset()
     # Extract commitments from ORIGINAL (once — these are the invariant)
     original_commitments = extract_commitment_texts(signal)
     
@@ -86,21 +117,24 @@ def run_recursion(
         original_commitment_hash=_hash_commitment_set(original_commitments),
         original_commitment_count=len(original_commitments),
         backend=backend.name,
-        enforced=enforce,
+        enforced=enforce or gate is not None,
         depth=depth,
     )
     
     # Setup gate if enforcing
-    gate = CommitmentGate(backend, threshold, max_retries) if enforce else None
+    if gate is None and enforce:
+        gate = CommitmentGate(backend, threshold, max_retries)
     
     current_text = signal
     parent_hash = None
     
     for i in range(depth):
         input_hash = _hash_text(current_text)
+        if hasattr(backend, 'begin_step'):
+            backend.begin_step()
         
         # Compress
-        if enforce and gate:
+        if gate is not None:
             result = gate.compress(current_text, original_commitments, target_ratio)
             output_text = result.output
             output_commitments = result.output_commitments
@@ -222,9 +256,8 @@ def run_protocol(
         verbose: Print progress
     """
     baseline_backend = get_backend(backend_name)
-    # Auto-pair lossy with lossy_enforced (matches app.py behavior)
-    if enforced_backend_name is None and backend_name == 'lossy':
-        enforced_backend_name = 'lossy_enforced'
+    # Both arms use the SAME backend unless a different one is requested
+    # explicitly; the gate is the only intended difference.
     enforced_backend = get_backend(enforced_backend_name or backend_name)
     
     # Load corpus or use provided signals
@@ -362,7 +395,8 @@ def main():
                        help='Compression backend for baseline')
     parser.add_argument('--enforced-backend', default=None,
                        choices=['extractive', 'bart', 'back_translation', 'lossy', 'lossy_enforced'],
-                       help='Backend for enforced runs (default: same as --backend)')
+                       help='Backend for enforced runs (default: same as --backend). '
+                            "'lossy_enforced' is legacy: it applies no drift, so P1 holds by construction.")
     parser.add_argument('--depth', type=int, default=DEFAULT_DEPTH,
                        help='Recursion depth (default: 10)')
     parser.add_argument('--threshold', type=float, default=DEFAULT_THRESHOLD,
@@ -377,6 +411,9 @@ def main():
                        help='Suppress verbose output')
     
     args = parser.parse_args()
+    if args.enforced_backend == 'lossy_enforced':
+        print("WARNING: 'lossy_enforced' applies no drift to the enforced arm; "
+              "P1 holds by construction and the result is not evidence.", file=sys.stderr)
     
     signals = [args.signal] if args.signal else None
     

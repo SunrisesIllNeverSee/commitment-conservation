@@ -88,7 +88,7 @@ class LossyBackend(CompressionBackend):
     """
     Deterministic lossy compression simulating real LLM drift.
     
-    Drift intensity increases with each call (simulating recursive
+    Drift intensity increases with each recursion step (simulating recursive
     degradation). The seed is derived from input text hash, so
     same input always produces same output.
     
@@ -99,19 +99,43 @@ class LossyBackend(CompressionBackend):
         iteration: Current recursion depth (increases drift)
     """
     
-    def __init__(self, drift_rate: float = 0.4, add_filler: bool = True, seed: Optional[int] = None):
+    def __init__(self, drift_rate: float = 0.4, add_filler: bool = True, seed: Optional[int] = None,
+                 disable: Tuple[str, ...] = ()):
         self._seed = seed
         self._drift_rate = drift_rate
         self._add_filler = add_filler
+        # Ablation switch for analysis only: any of 'modal', 'quantity', 'drop', 'filler'.
+        # The default (nothing disabled) is the canonical channel.
+        self._disable = frozenset(disable)
         self._call_count = 0
+        self._step = 0
+        self._attempt = 0
+        self._managed = False
     
     @property
     def name(self) -> str:
         return f'lossy(drift={self._drift_rate})'
     
     def reset(self):
-        """Reset call counter (for new signal)."""
+        """Reset counters (for new signal)."""
         self._call_count = 0
+        self._step = 0
+        self._attempt = 0
+        self._managed = False
+
+    def begin_step(self):
+        """Mark the start of one recursion step.
+
+        Drift intensity is a function of the recursion step, NOT of how many
+        times compress() was called. A gate that retries inside a step therefore
+        faces the same drift level the baseline faces at that step, and its
+        retries are fresh random draws (attempt counter) rather than a harsher
+        channel. The first attempt of a step on a given text is bit-identical
+        to what the baseline channel produces for that text at that step.
+        """
+        self._managed = True
+        self._step += 1
+        self._attempt = 0
     
     def compress(self, text: str, target_ratio: float = 0.5) -> str:
         """
@@ -120,30 +144,39 @@ class LossyBackend(CompressionBackend):
         Drift increases with each call (self._call_count).
         """
         self._call_count += 1
+        if self._managed:
+            step, attempt = self._step, self._attempt
+            self._attempt += 1
+        else:
+            # Direct use without a runner: every call is its own step.
+            step, attempt = self._call_count, 0
         
         # Seed RNG from text hash for determinism
-        seed = int(hashlib.md5(text.encode()).hexdigest()[:8], 16) + self._call_count
+        seed = int(hashlib.md5(text.encode()).hexdigest()[:8], 16) + step + attempt * 7919
         if self._seed is not None:
             # Explicit user seed: shifts the stream; None keeps the text-hash default.
             seed += self._seed * 1_000_003
         rng = random.Random(seed)
         
-        # Effective drift rate increases with iteration
-        effective_rate = min(1.0, self._drift_rate * (1.0 + 0.2 * self._call_count))
+        # Effective drift rate increases with the recursion step
+        effective_rate = min(1.0, self._drift_rate * (1.0 + 0.2 * step))
         
         result = text
         
         # Stage 1: Modal softening
-        result = self._soften_modals(result, rng, effective_rate)
+        if 'modal' not in self._disable:
+            result = self._soften_modals(result, rng, effective_rate)
         
         # Stage 2: Quantity erosion
-        result = self._erode_quantities(result, rng, effective_rate * 0.7)
+        if 'quantity' not in self._disable:
+            result = self._erode_quantities(result, rng, effective_rate * 0.7)
         
         # Stage 3: Sentence dropping (simulate compression)
-        result = self._drop_sentences(result, rng, target_ratio)
+        if 'drop' not in self._disable:
+            result = self._drop_sentences(result, rng, target_ratio)
         
         # Stage 4: Add filler (simulate LLM expansion)
-        if self._add_filler and rng.random() < effective_rate * 0.5:
+        if self._add_filler and 'filler' not in self._disable and rng.random() < effective_rate * 0.5:
             result = self._add_conversational_filler(result, rng)
         
         return result.strip()
@@ -213,17 +246,20 @@ class LossyBackend(CompressionBackend):
 
 class LossyEnforcedBackend(CompressionBackend):
     """
-    Lossy backend that PRESERVES modal-bearing sentences during dropping.
-    
-    This simulates what happens when a compressor is commitment-aware:
-    same drift patterns, but modal sentences get priority during selection.
-    
-    The enforcement is in the SELECTION, not post-hoc injection.
+    LEGACY, NOT USED BY THE FALSIFIER'S P1 COMPARISON.
+
+    A different channel, not a gate: it applies no modal softening, no quantity
+    erosion and no filler, and it ranks modal-bearing sentences first when
+    dropping. Putting this on the "enforced" side while the baseline used
+    LossyBackend made P1 true by construction (the enforced channel could not
+    drift). P1 now compares LossyBackend wrapped in a CommitmentGate against
+    the same LossyBackend unwrapped. This class is kept only so older scripts
+    that name the 'lossy_enforced' backend keep importing.
     """
     
     def __init__(self, drift_rate: float = 0.4, add_filler: bool = False, seed: Optional[int] = None):
         self._seed = seed
-        self._drift_rate = drift_rate
+        self._drift_rate = drift_rate  # stored for naming only; this channel applies no drift
         self._add_filler = add_filler
         self._call_count = 0
     
@@ -238,49 +274,9 @@ class LossyEnforcedBackend(CompressionBackend):
         self._call_count += 1
         seed = int(hashlib.md5(text.encode()).hexdigest()[:8], 16) + self._call_count
         if self._seed is not None:
-            # Explicit user seed: shifts the stream; None keeps the text-hash default.
             seed += self._seed * 1_000_003
         rng = random.Random(seed)
-        
-        result = text
-        
-        # NO modal softening — that's what enforcement means.
-        # The gate preserves modal operators intact.
-        
-        # NO quantity erosion on commitment-bearing sentences.
-        
-        # Priority sentence selection (modal sentences always kept)
-        result = self._priority_drop(result, rng, target_ratio)
-        
-        return result.strip()
-    
-    def _mild_soften(self, text: str, rng: random.Random, rate: float) -> str:
-        """Much lower drift rate for modals under enforcement."""
-        result = text
-        for modal in sorted(MODAL_DRIFT.keys(), key=len, reverse=True):
-            if rng.random() < rate:
-                replacements = [r for r in MODAL_DRIFT[modal] if r]  # Exclude empty (deletion)
-                if replacements:
-                    replacement = rng.choice(replacements)
-                    pattern = re.compile(re.escape(modal), re.I)
-                    match = pattern.search(result)
-                    if match:
-                        original = match.group()
-                        if original[0].isupper() and replacement:
-                            replacement = replacement[0].upper() + replacement[1:]
-                        result = result[:match.start()] + replacement + result[match.end():]
-        return result
-    
-    def _mild_erode(self, text: str, rng: random.Random, rate: float) -> str:
-        """Lower erosion rate under enforcement."""
-        result = text
-        for pattern, replacements in QUANTITY_DRIFT:
-            if rng.random() < rate:
-                match = pattern.search(result)
-                if match:
-                    replacement = rng.choice(replacements)
-                    result = result[:match.start()] + replacement + result[match.end():]
-        return result
+        return self._priority_drop(text, rng, target_ratio).strip()
     
     def _priority_drop(self, text: str, rng: random.Random, target_ratio: float) -> str:
         """Drop sentences but PRIORITIZE modal-bearing ones."""

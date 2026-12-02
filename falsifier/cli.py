@@ -5,6 +5,7 @@ Headless falsifier CLI.
         --corpus falsifier/corpus/canonical_corpus.json --out results.json
 
 Exit codes: 0 all propositions hold, 1 any breaks, 2 inconclusive (and none break).
+With --control: 0 the harness told the controls apart as expected, 4 it did not.
 All results are from a SIMULATED lossy channel, not a real model.
 """
 
@@ -41,6 +42,11 @@ def build_parser() -> argparse.ArgumentParser:
     src.add_argument("--corpus", help=f"Corpus JSON (default: {DEFAULT_CORPUS_PATH}).")
     src.add_argument("--text-file", help="Plain-text file treated as a single signal.")
     src.add_argument("--cases", help="Counterexample cases JSON: [{id,text,expected_hard_commitments,note}].")
+    p.add_argument("--control", choices=["positive", "negative", "all"], default=None,
+                   help="Run control gates instead of the real gate. positive: an oracle gate that restores "
+                        "the original commitments (P1 must hold). negative: a no-op gate and a gate that "
+                        "deletes a commitment (P1 must break). Exit 0 if the harness behaved as expected, "
+                        "4 if it did not.")
     p.add_argument("--out", default=None, help="Write the JSON result here (default: stdout).")
     return p
 
@@ -74,6 +80,8 @@ def main(argv=None) -> int:
         return 3
 
     props = core.evaluate_propositions(signals, args.depth, args.drift, args.seed)
+    controls = (core.evaluate_controls(signals, args.depth, args.drift, args.seed, args.control)
+                if args.control else None)
     result = {
         "version": core.VERSION,
         "commit": core.git_commit(),
@@ -88,6 +96,8 @@ def main(argv=None) -> int:
     }
     if cases_out is not None:
         result["cases"] = cases_out
+    if controls is not None:
+        result["controls"] = controls
 
     text = json.dumps(result, indent=2)
     if args.out:
@@ -95,6 +105,8 @@ def main(argv=None) -> int:
             f.write(text + "\n")
     else:
         print(text)
+    if controls is not None:
+        return 0 if controls["ok"] else 4
     return core.exit_code(props)
 
 

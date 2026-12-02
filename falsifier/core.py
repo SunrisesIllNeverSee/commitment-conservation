@@ -14,12 +14,14 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 from .src.compression import get_backend
+from .src.controls import CONTROL_EXPECTED, CONTROL_GATES, CONTROL_GROUPS
 from .src.enforcement import CommitmentGate, baseline_compress
 from .src.extraction import extract_commitment_texts
 from .src.lineage import check_attractor_collapse
-from .src.runner import DEFAULT_DEPTH, DEFAULT_TARGET_RATIO, DEFAULT_THRESHOLD, run_recursion
+from .src.runner import (DEFAULT_DEPTH, DEFAULT_MAX_RETRIES, DEFAULT_TARGET_RATIO,
+                         DEFAULT_THRESHOLD, run_recursion)
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 
 SIMULATION_NOTICE = (
     "Results come from a SIMULATED lossy channel (deterministic text-mangling "
@@ -35,7 +37,8 @@ HOLDS, BREAKS, INCONCLUSIVE = "holds", "breaks", "inconclusive"
 PROPOSITIONS: Dict[str, str] = {
     "P1": (
         "Enforced final fidelity exceeds baseline final fidelity by at least "
-        f"{GAP_THRESHOLD} under the simulated channel."
+        f"{GAP_THRESHOLD} under the simulated channel. Both arms use the same lossy "
+        "backend, drift and seed; the commitment gate is the only difference."
     ),
     "P2": "No attractor collapse occurs under enforcement (distinct signals do not converge to one output).",
     "P3": "Extraction finds at least one commitment in every input signal.",
@@ -87,10 +90,22 @@ def _mean(xs: List[float]) -> float:
     return sum(xs) / len(xs)
 
 
+def make_gate(backend, control: Optional[str] = None, threshold: float = DEFAULT_THRESHOLD):
+    """The gate for the enforced arm: the real CommitmentGate, or a control gate by name."""
+    if control is None:
+        return CommitmentGate(backend, threshold, DEFAULT_MAX_RETRIES)
+    return CONTROL_GATES[control](backend, threshold, DEFAULT_MAX_RETRIES)
+
+
 def evaluate_propositions(signals: List[str], depth: int, drift: float,
                           seed: Optional[int], threshold: float = DEFAULT_THRESHOLD,
-                          target_ratio: float = DEFAULT_TARGET_RATIO) -> List[dict]:
-    """Evaluate P1-P3 over a list of signals (aggregate over the list)."""
+                          target_ratio: float = DEFAULT_TARGET_RATIO,
+                          control: Optional[str] = None) -> List[dict]:
+    """Evaluate P1-P3 over a list of signals (aggregate over the list).
+
+    `control` (None, 'noop', 'worsen' or 'oracle') swaps the enforced arm's gate for a
+    control gate; the baseline arm, channel, seed and metric are unchanged.
+    """
     with_c = [s for s in signals if extract_commitment_texts(s)]
     without_c = len(signals) - len(with_c)
 
@@ -110,12 +125,14 @@ def evaluate_propositions(signals: List[str], depth: int, drift: float,
 
     base_chains, enf_chains = [], []
     for s in with_c:
+        # Same backend class, drift and seed on both arms. Only the gate differs.
         b = get_backend("lossy", drift_rate=drift, seed=seed)
-        e = get_backend("lossy_enforced", drift_rate=drift, seed=seed)
+        e = get_backend("lossy", drift_rate=drift, seed=seed)
         base_chains.append(run_recursion(s, b, depth, enforce=False,
                                          threshold=threshold, target_ratio=target_ratio))
         enf_chains.append(run_recursion(s, e, depth, enforce=True,
-                                        threshold=threshold, target_ratio=target_ratio))
+                                        threshold=threshold, target_ratio=target_ratio,
+                                        gate=make_gate(e, control, threshold)))
 
     b_avg = _mean([c.final_fidelity for c in base_chains])
     e_avg = _mean([c.final_fidelity for c in enf_chains])
@@ -192,12 +209,38 @@ def load_cases(path: str) -> List[dict]:
 
 def final_output_text(signal: str, enforce: bool, depth: int, drift: float, seed: Optional[int],
                       threshold: float = DEFAULT_THRESHOLD,
-                      target_ratio: float = DEFAULT_TARGET_RATIO) -> str:
+                      target_ratio: float = DEFAULT_TARGET_RATIO,
+                      control: Optional[str] = None) -> str:
     """Final text after `depth` recursive steps (mirrors run_recursion; lineage keeps only a preview)."""
     original = extract_commitment_texts(signal)
-    backend = get_backend("lossy_enforced" if enforce else "lossy", drift_rate=drift, seed=seed)
-    gate = CommitmentGate(backend, threshold, 3) if enforce else None
+    backend = get_backend("lossy", drift_rate=drift, seed=seed)
+    gate = make_gate(backend, control, threshold) if enforce else None
     text = signal
     for _ in range(depth):
+        backend.begin_step()
         text = gate.compress(text, original, target_ratio).output if gate else baseline_compress(backend, text, target_ratio)
     return text
+
+
+def evaluate_controls(signals: List[str], depth: int, drift: float, seed: Optional[int],
+                      group: str = "all", threshold: float = DEFAULT_THRESHOLD,
+                      target_ratio: float = DEFAULT_TARGET_RATIO) -> dict:
+    """Run control gates (see src/controls.py) and report whether the harness told them apart.
+
+    `ok` is True only if every negative control broke P1 and every positive control held it.
+    """
+    rows = []
+    for name in CONTROL_GROUPS[group]:
+        p1 = evaluate_propositions(signals, depth, drift, seed, threshold, target_ratio, control=name)[0]
+        expected = CONTROL_EXPECTED[name]
+        rows.append({
+            "control": name,
+            "kind": "positive" if expected == HOLDS else "negative",
+            "expected_p1": expected,
+            "p1": p1["verdict"],
+            "baseline": p1["baseline"],
+            "enforced": p1["enforced"],
+            "gap": p1["gap"],
+            "as_expected": p1["verdict"] == expected,
+        })
+    return {"group": group, "ok": all(r["as_expected"] for r in rows), "rows": rows}
