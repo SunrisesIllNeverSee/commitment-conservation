@@ -183,6 +183,11 @@ regression test; research questions stay open below. Run from the repository roo
 
 ### Open research questions (contributors welcome)
 
+Why P1 breaks at the default drift, what was tested, and how each cause is classified (genuine
+counterexample, simulator limitation, assumption violation, undetermined) is written up with reproducible
+commands in [`ANALYSIS_P1_DEFAULT_DRIFT.md`](ANALYSIS_P1_DEFAULT_DRIFT.md); the experiments run with
+`python3 -m falsifier.analysis_p1 all`.
+
 - **R1. What may a gate do?** The real gate can only re-inject and recompress, so its output passes
   through the lossy channel again. A gate allowed to edit after the channel (the `oracle` control)
   restores everything. At default settings (25-signal corpus, depth 10, drift 0.4) the real gate does

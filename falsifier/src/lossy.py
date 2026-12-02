@@ -99,10 +99,14 @@ class LossyBackend(CompressionBackend):
         iteration: Current recursion depth (increases drift)
     """
     
-    def __init__(self, drift_rate: float = 0.4, add_filler: bool = True, seed: Optional[int] = None):
+    def __init__(self, drift_rate: float = 0.4, add_filler: bool = True, seed: Optional[int] = None,
+                 disable: Tuple[str, ...] = ()):
         self._seed = seed
         self._drift_rate = drift_rate
         self._add_filler = add_filler
+        # Ablation switch for analysis only: any of 'modal', 'quantity', 'drop', 'filler'.
+        # The default (nothing disabled) is the canonical channel.
+        self._disable = frozenset(disable)
         self._call_count = 0
         self._step = 0
         self._attempt = 0
@@ -160,16 +164,19 @@ class LossyBackend(CompressionBackend):
         result = text
         
         # Stage 1: Modal softening
-        result = self._soften_modals(result, rng, effective_rate)
+        if 'modal' not in self._disable:
+            result = self._soften_modals(result, rng, effective_rate)
         
         # Stage 2: Quantity erosion
-        result = self._erode_quantities(result, rng, effective_rate * 0.7)
+        if 'quantity' not in self._disable:
+            result = self._erode_quantities(result, rng, effective_rate * 0.7)
         
         # Stage 3: Sentence dropping (simulate compression)
-        result = self._drop_sentences(result, rng, target_ratio)
+        if 'drop' not in self._disable:
+            result = self._drop_sentences(result, rng, target_ratio)
         
         # Stage 4: Add filler (simulate LLM expansion)
-        if self._add_filler and rng.random() < effective_rate * 0.5:
+        if self._add_filler and 'filler' not in self._disable and rng.random() < effective_rate * 0.5:
             result = self._add_conversational_filler(result, rng)
         
         return result.strip()
