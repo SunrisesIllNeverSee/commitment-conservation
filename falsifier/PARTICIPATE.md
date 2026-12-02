@@ -191,6 +191,8 @@ counterexample, simulator limitation, assumption violation, undetermined) is wri
 commands in [`ANALYSIS_P1_DEFAULT_DRIFT.md`](ANALYSIS_P1_DEFAULT_DRIFT.md); the experiments run with
 `python3 -m falsifier.analysis_p1 all`.
 
+For the two theoretical questions behind these results (what makes a transformation admissible, and what the gate may see), see [`OPEN_QUESTIONS.md`](OPEN_QUESTIONS.md).
+
 - **R1. What may a gate do?** The real gate can only re-inject and recompress, so its output passes
   through the lossy channel again. A gate allowed to edit after the channel (the `oracle` control)
   restores everything. At default settings (25-signal corpus, depth 10, drift 0.4) the real gate does
