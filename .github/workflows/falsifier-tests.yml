@@ -1,0 +1,50 @@
+name: Falsifier tests
+
+on:
+  pull_request:
+    paths:
+      - 'falsifier/**'
+      - '.github/workflows/falsifier-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'falsifier/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: pytest (py${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.12']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install test dependency
+        run: python -m pip install pytest
+      - name: Run falsifier tests
+        run: python -m pytest falsifier -q
+      - name: Smoke-run the CLI (stdlib only)
+        run: |
+          set +e
+          python -m falsifier.cli --backend lossy --depth 10 --drift 0.4 --seed 1 --out results.json
+          rc=$?
+          set -e
+          # Exit codes 0 (holds), 1 (breaks) and 2 (inconclusive) are all valid outcomes; anything else is a crash.
+          if [ "$rc" -gt 2 ]; then echo "unexpected exit code $rc"; exit 1; fi
+          python - <<'PY'
+          import json
+          d = json.load(open("results.json"))
+          for k in ("version", "commit", "seed", "backend", "params", "propositions"):
+              assert k in d, f"missing key {k}"
+          assert [p["id"] for p in d["propositions"]] == ["P1", "P2", "P3"]
+          assert all(p["verdict"] in ("holds", "breaks", "inconclusive") for p in d["propositions"])
+          print("smoke ok:", d["overall"])
+          PY
