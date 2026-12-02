@@ -56,7 +56,11 @@ class WorsenGate:
 
     If no commitment-bearing sentence remains in the channel output there is
     nothing to delete and this gate degenerates to NoOpGate for that step.
-    It can therefore never score above NoOpGate on the same channel and seed.
+    It is expected to score at or below NoOpGate, but this is not guaranteed
+    per run: deleting a sentence changes the next step's input text, the
+    channel's randomness is keyed to that text, and the two trajectories can
+    diverge. The negative control checks only that the gap stays below the P1
+    threshold.
     """
 
     def __init__(self, backend: CompressionBackend, threshold: float = 0.6, max_retries: int = 3):
@@ -73,7 +77,14 @@ class WorsenGate:
 
 
 class OracleGate:
-    """Positive control: run the channel, then restore the original commitments verbatim."""
+    """Positive control: run the channel, then restore the original commitments verbatim.
+
+    Only sentences that still classify as commitments are dropped before the
+    originals are appended. A softened variant that no longer classifies
+    (for example 'should pay') stays in the text next to the restored
+    original. Fidelity is scored on commitment sets, so this does not change
+    the score.
+    """
 
     def __init__(self, backend: CompressionBackend, threshold: float = 0.6, max_retries: int = 3):
         self.backend, self.threshold = backend, threshold

@@ -227,6 +227,25 @@ it is not a mere implementation bug either. It shows that the simulated channel,
 at which a gate that sits before the channel could conserve a hard modal. What it cannot show either way: whether a real
 meaning-preserving transform behaves like the first seven steps of this channel or the last three.
 
+## 6a. Changes in this PR that could move earlier numbers
+
+Two changes outside the gate and the channel affect how results are computed. Both are listed so no
+earlier figure is compared with these without knowing.
+
+- **NLI proxy fallback.** When the original commitments contain none of the listed structural terms,
+  the proxy used to return 0.5 for every pair. It now returns 1.0 when the two commitment sets are
+  identical (F(S, S) = 1) and 0.5 otherwise. Measured on the canonical corpus at drift 0.4 (seeds 1-5)
+  and drift 0.2 (seed 1), with and without `--control all`: every P1-P3 verdict, gap and control
+  result is identical under the old and new fallback. The positive control's gap of 1.0 does not come
+  from this change.
+- **Channel reset per chain.** `run_recursion` now resets the channel at the start of each chain, and
+  drift is keyed to the recursion step. Before, a backend shared across signals carried its call count,
+  and so its drift rate, from one signal to the next. Results for later signals in a corpus therefore
+  differ from runs made before this PR. The new behaviour is the one the claim needs: each signal sees
+  the same channel.
+
+Neither change alters a claim, a threshold or a proposition definition.
+
 ## 7. Reproduce
 
 ```sh

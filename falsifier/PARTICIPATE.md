@@ -45,7 +45,10 @@ python3 -m falsifier.cli --backend lossy --depth 10 --drift 0.4 --seed 1 --out r
 | `--out PATH` | Write JSON here instead of stdout. |
 
 Exit codes: `0` all propositions hold, `1` at least one breaks, `2` inconclusive (none broke
-but at least one could not be decided).
+but at least one could not be decided). With `--control`, the exit code reports only the controls:
+`0` the harness told them apart as expected, `4` it did not. The P1-P3 verdicts are still in the
+JSON. An input with no commitments makes P1 inconclusive, so every control reports "not as expected"
+and the run exits `4`; check the JSON before reading `4` as a broken harness.
 
 Run the tests with `python3 -m pip install pytest && python3 -m pytest falsifier -q`.
 An optional browser UI needs extras: `python3 -m pip install "gradio>=5,<6" "matplotlib>=3.9"`

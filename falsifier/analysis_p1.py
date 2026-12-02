@@ -234,9 +234,8 @@ def cmd_metric(a):
     steps = 0
     for s in sigs:
         orig = extract_commitment_texts(s)
-        eb = _backend(a.drift, a.seed)
-        chain = run_recursion(s, eb, a.depth, enforce=True, gate=CommitmentGate(eb))
-        # re-run to keep output text (lineage stores only a preview): mirror run_recursion
+        # mirror run_recursion step by step to keep the full output text
+        # (the chain's lineage stores only a preview)
         eb2 = _backend(a.drift, a.seed)
         eb2.reset()
         gate, text = CommitmentGate(eb2), s
@@ -318,7 +317,7 @@ def cmd_capacity(a):
             keep += bool(re.search(r"\bmust\b", b.compress("You must pay.", 0.5), re.I))
         surv.append(keep / 2000)
     print("  " + " ".join(f"s{i+1}:{v:.2f}" for i, v in enumerate(surv)) + "\n")
-    ks, bound = Counter(), Counter()
+    ks = Counter()
     for s in _signals():
         k = len(extract_commitment_texts(s))
         ks[k] += 1

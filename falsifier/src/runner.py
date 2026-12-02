@@ -395,7 +395,8 @@ def main():
                        help='Compression backend for baseline')
     parser.add_argument('--enforced-backend', default=None,
                        choices=['extractive', 'bart', 'back_translation', 'lossy', 'lossy_enforced'],
-                       help='Backend for enforced runs (default: same as --backend)')
+                       help='Backend for enforced runs (default: same as --backend). '
+                            "'lossy_enforced' is legacy: it applies no drift, so P1 holds by construction.")
     parser.add_argument('--depth', type=int, default=DEFAULT_DEPTH,
                        help='Recursion depth (default: 10)')
     parser.add_argument('--threshold', type=float, default=DEFAULT_THRESHOLD,
@@ -410,6 +411,9 @@ def main():
                        help='Suppress verbose output')
     
     args = parser.parse_args()
+    if args.enforced_backend == 'lossy_enforced':
+        print("WARNING: 'lossy_enforced' applies no drift to the enforced arm; "
+              "P1 holds by construction and the result is not evidence.", file=sys.stderr)
     
     signals = [args.signal] if args.signal else None
     
