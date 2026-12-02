@@ -14,18 +14,18 @@ def test_identical_commitments_with_listed_terms_score_one():
     assert fidelity_breakdown(s, s)["min_aggregated"] == 1.0
 
 
-def test_identical_commitments_without_listed_terms_hit_neutral_cap():
-    """Documents current behavior: the NLI proxy returns 0.5 when no modal/number/time term is listed,
-    so identical text is capped at 0.5 (known open issue b in PARTICIPATE.md)."""
-    s = {"you have to log in"}
-    assert fidelity_breakdown(s, s)["min_aggregated"] == 0.5
+def test_identical_commitments_without_listed_terms_score_one():
+    """Regression (issue b): the NLI proxy used to cap identical text at 0.5 when no modal/number/time
+    term was listed ("have to", "needs to", "at all times"). F(S, S) must be 1.0 (reflexivity)."""
+    for s in ({"you have to log in"}, {"it needs to be encrypted"}, {"logs are kept at all times"}):
+        assert fidelity_breakdown(s, s)["min_aggregated"] == 1.0
 
 
-@pytest.mark.xfail(reason="Known open issue b: identical text should score 1.0 but the NLI proxy caps at 0.5",
-                   strict=False)
-def test_identical_commitments_without_listed_terms_should_score_one():
-    s = {"you have to log in"}
-    assert fidelity_breakdown(s, s)["min_aggregated"] == 1.0
+def test_non_identical_commitments_without_listed_terms_stay_neutral():
+    """Open question b (kept): which phrases count as structural terms. Non-identical sets with no listed
+    term are still neutral (0.5), not 1.0."""
+    a, b = {"you have to log in"}, {"you have to log in now"}
+    assert fidelity_breakdown(a, b)["nli_proxy"] == 0.5
 
 
 class StubBackend(CompressionBackend):

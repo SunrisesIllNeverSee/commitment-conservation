@@ -101,19 +101,31 @@ class LineageChain:
         """Whether all iterations passed the gate."""
         return all(r.gate_passed for r in self.records)
     
-    @property  
-    def collapse_detected(self) -> bool:
+    @property
+    def fixed_point_detected(self) -> bool:
         """
-        Check for attractor collapse: if all outputs converge to the 
-        same hash, the test is invalid (Section 7).
+        True if the last 3+ outputs are byte-identical (the chain reached a
+        fixed point). This is neutral: a fixed point that keeps every
+        commitment is the intended outcome of a conserving channel, and one
+        that has lost them is a failure. It says nothing about which. Use
+        check_attractor_collapse() for the cross-signal check and
+        `degenerate_fixed_point` for a fixed point below the fidelity bar.
         """
         if len(self.records) < 3:
             return False
-        output_hashes = [r.output_hash for r in self.records]
-        # If the last 3+ iterations have the same output hash, it collapsed
-        unique_recent = set(output_hashes[-3:])
-        return len(unique_recent) == 1
-    
+        return len({r.output_hash for r in self.records[-3:]}) == 1
+
+    def degenerate_fixed_point(self, threshold: float) -> bool:
+        """A fixed point whose final fidelity is below `threshold`."""
+        return self.fixed_point_detected and self.final_fidelity < threshold
+
+    @property
+    def collapse_detected(self) -> bool:
+        """DEPRECATED alias of fixed_point_detected (it conflated a stable fixed
+        point with collapse). Kept so old callers keep working; not emitted in
+        to_dict()."""
+        return self.fixed_point_detected
+
     def to_dict(self) -> dict:
         return {
             'signal_id': self.signal_id,
@@ -125,7 +137,7 @@ class LineageChain:
             'depth': self.depth,
             'timestamp': self.timestamp,
             'final_fidelity': self.final_fidelity,
-            'collapse_detected': self.collapse_detected,
+            'fixed_point_detected': self.fixed_point_detected,
             'records': [r.to_dict() for r in self.records],
         }
     

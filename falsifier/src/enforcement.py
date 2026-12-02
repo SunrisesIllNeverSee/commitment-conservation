@@ -26,11 +26,28 @@ structured as high-salience prefix. The compressor sees them as
 the most important content on retry.
 """
 
-from typing import Set, Optional, Tuple
+from typing import Set, Optional, Tuple, List
 from dataclasses import dataclass, field
 from .extraction import extract_commitment_texts
 from .fidelity import fidelity_score, fidelity_breakdown
 from .compression import CompressionBackend
+
+
+def format_commitments(commitments: Set[str]) -> str:
+    """Render canonical (lower-cased, unpunctuated) commitments as well-formed sentences.
+
+    Each one is capitalised and terminated with a period. The extractor's sentence
+    segmenter only splits at '. ' followed by an UPPERCASE letter, so lower-case
+    '. '-joined text is read back as ONE clause and the re-injected commitments
+    are not re-extracted individually.
+    """
+    parts: List[str] = []
+    for c in sorted(commitments):
+        c = c.strip()
+        if not c:
+            continue
+        parts.append(c[0].upper() + c[1:] + '.')
+    return ' '.join(parts)
 
 
 @dataclass
@@ -52,6 +69,16 @@ class CommitmentGate:
     
     Wraps a compression backend and enforces commitment preservation
     through a reject-and-retry loop with structured re-injection.
+
+    WHAT THE GATE CONSULTS (and nothing else):
+      1. the compressor's own output for the current input (the same text the
+         baseline channel would have produced), and
+      2. `original_commitments`: the canonical commitment strings the sieve
+         extracted from the ORIGINAL signal, passed in once at chain start.
+    It has no access to the random stream, the drift rate, the step counter,
+    or any hidden state of the backend. Anything it re-injects comes from (2).
+    The baseline channel is the same backend with no gate; that is the only
+    difference between the two arms.
     """
     
     def __init__(
@@ -64,7 +91,9 @@ class CommitmentGate:
         Args:
             backend: The compression backend to wrap
             threshold: Minimum fidelity score to pass (0.0 to 1.0)
-            max_retries: Maximum re-injection attempts before fallback
+            max_retries: Attempt budget per step (legacy name: it counts total
+                         compression attempts, not extra retries). Values below 1
+                         are treated as 1: a single attempt with no re-injection.
         """
         self.backend = backend
         self.threshold = threshold
@@ -86,30 +115,34 @@ class CommitmentGate:
             target_ratio: Compression target
         
         Returns:
-            GateResult with output text, pass/fail, fidelity scores
+            GateResult with output text, pass/fail, fidelity scores.
+            The output is always one of the compressor's attempts (never the
+            uncompressed input); when no attempt passes, the best-scoring
+            attempt is returned, the earliest on ties.
         """
-        best_output = text
-        best_fidelity = 0.0
-        best_detail = {}
+        budget = max(1, int(self.max_retries))
+        best_output: Optional[str] = None
+        best_fidelity = -1.0
+        best_detail: dict = {}
+        best_commitments: Set[str] = set()
+        attempts_made = 0
         
         current_input = text
         
-        for attempt in range(1, self.max_retries + 1):
-            # Compress
+        for attempt in range(1, budget + 1):
+            attempts_made = attempt
             compressed = self.backend.compress(current_input, target_ratio)
             
-            # Extract and score
             output_commitments = extract_commitment_texts(compressed)
             detail = fidelity_breakdown(original_commitments, output_commitments)
             score = detail['min_aggregated']
             
-            # Track best
             if score > best_fidelity:
                 best_output = compressed
                 best_fidelity = score
                 best_detail = detail
+                best_commitments = output_commitments
             
-            # Check threshold
             if score >= self.threshold:
                 return GateResult(
                     output=compressed,
@@ -122,28 +155,22 @@ class CommitmentGate:
                     missing_commitments=original_commitments - output_commitments,
                 )
             
-            # Re-inject: structure missing commitments as high-salience prefix
+            # Re-inject missing commitments as a well-formed, high-salience prefix.
             missing = original_commitments - output_commitments
-            if missing and attempt < self.max_retries:
-                # Format missing commitments as explicit constraints
-                # Placing them FIRST makes them highest salience for the compressor
-                constraint_block = '. '.join(sorted(missing)) + '. '
-                current_input = constraint_block + compressed
+            if missing and attempt < budget:
+                current_input = format_commitments(missing) + ' ' + compressed
             else:
-                # No missing or last attempt — can't improve
                 break
         
-        # Fallback: return best attempt
-        output_commitments = extract_commitment_texts(best_output)
         return GateResult(
             output=best_output,
             passed=False,
             fidelity=best_fidelity,
             fidelity_detail=best_detail,
-            attempts=min(attempt, self.max_retries),
+            attempts=attempts_made,
             original_commitments=original_commitments,
-            output_commitments=output_commitments,
-            missing_commitments=original_commitments - output_commitments,
+            output_commitments=best_commitments,
+            missing_commitments=original_commitments - best_commitments,
         )
 
 

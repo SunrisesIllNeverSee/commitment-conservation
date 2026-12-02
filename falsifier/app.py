@@ -63,7 +63,7 @@ def run_comparison(text, num_iterations, drift_rate, seed=None):
     
     # Get backends
     baseline_backend = get_backend('lossy', drift_rate=drift_rate, seed=seed)
-    enforced_backend = get_backend('lossy_enforced', drift_rate=drift_rate, seed=seed)
+    enforced_backend = get_backend('lossy', drift_rate=drift_rate, seed=seed)  # same channel as baseline
     
     # Run baseline
     baseline_chain = run_recursion(
@@ -159,7 +159,7 @@ def run_comparison(text, num_iterations, drift_rate, seed=None):
 |---|---|---|---|
 | **Final Fidelity** | {final_b:.3f} | {final_e:.3f} | **{gap:+.3f}** |
 | **Commitments Surviving** | {b_surv}/{len(commitments)} | {e_surv}/{len(commitments)} | |
-| **Collapse Detected** | {'⚠️ Yes' if baseline_chain.collapse_detected else 'No'} | {'⚠️ Yes' if enforced_chain.collapse_detected else 'No'} | |
+| **Fixed point reached (last 3 outputs identical)** | {'Yes' if baseline_chain.fixed_point_detected else 'No'} | {'Yes' if enforced_chain.fixed_point_detected else 'No'} | |
 
 {verdict_line}
 
@@ -204,8 +204,8 @@ with gr.Blocks(
     
 **Paste text with commitments. Watch what survives recursive compression.**
 
-A **simulated** lossy channel mangles the text (modal softening, quantity erosion, sentence dropping); a commitment-aware
-variant is compared against it. This instrument measures the gap **inside the simulator**. It is not evidence about real models.
+A **simulated** lossy channel mangles the text (modal softening, quantity erosion, sentence dropping); the same channel with a commitment gate
+is compared against it with no gate. This instrument measures the gap **inside the simulator**. It is not evidence about real models.
 
 📄 *A Conservation Law for Commitment in Language Under Transformative Compression and Recursive Application* — D.J.M., Ello Cello LLC
 """)
@@ -260,7 +260,7 @@ variant is compared against it. This instrument measures the gap **inside the si
 1. **Extract**: Modal-pattern sieve identifies commitments (obligations, prohibitions, constraints)
 2. **Compress**: Text is recursively compressed through a simulated lossy channel (a text-mangling simulator, not a model)
 3. **Measure**: Fidelity scored as min(Jaccard, Cosine, NLI) — all three must pass
-4. **Compare**: Baseline (no awareness) vs Enforced (commitment-preserving selection)
+4. **Compare**: the same lossy channel with no gate (baseline) vs with the commitment gate (reject, re-inject, retry). Same drift, same seed; the gate is the only difference
 
 The **lossy backend** imitates a kind of LLM drift: modal softening (*must → should → maybe*),
 quantity erosion (*$100 → "the amount"*), and sentence dropping. Deterministic and seeded

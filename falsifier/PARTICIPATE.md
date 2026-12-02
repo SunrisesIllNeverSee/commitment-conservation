@@ -41,6 +41,7 @@ python3 -m falsifier.cli --backend lossy --depth 10 --drift 0.4 --seed 1 --out r
 | `--corpus PATH` | Corpus JSON. Default: `falsifier/corpus/canonical_corpus.json` (25 signals). |
 | `--text-file PATH` | Treat one plain-text file as a single signal. |
 | `--cases PATH` | Your counterexample cases (see section 5). |
+| `--control positive\|negative\|all` | Swap the real gate for a control gate (see section 7). Exit 0 if the harness told the controls apart as expected, 4 if it did not. |
 | `--out PATH` | Write JSON here instead of stdout. |
 
 Exit codes: `0` all propositions hold, `1` at least one breaks, `2` inconclusive (none broke
@@ -56,6 +57,10 @@ Defined in one place, `falsifier/core.py` (`PROPOSITIONS`):
 
 - **P1** Enforced final fidelity exceeds baseline final fidelity by at least 0.1 under the
   simulated channel. Fidelity is `min(Jaccard, cosine, NLI-proxy)` over extracted commitments.
+  Both arms run the same lossy backend with the same drift and seed. The commitment gate
+  (`CommitmentGate`: check fidelity, re-inject missing commitments, retry) is the only difference.
+  The gate may consult only the compressor's output and the commitment set extracted once from
+  the original text.
 - **P2** No attractor collapse under enforcement: distinct signals must not converge to one
   output. This is a cross-signal check, so it needs at least 2 signals; a single text gives
   `inconclusive`.
@@ -68,7 +73,7 @@ Verdicts: `holds`, `breaks`, `inconclusive`.
 
 ```json
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "commit": "<git sha of this repo's checkout, '-dirty' appended if it has local changes, or null>",
   "seed": 1,
   "backend": "lossy",
@@ -127,33 +132,76 @@ should.
 
 Report by opening an issue on the repository.
 
-## Known open issues
+## 7. Controls: can the harness tell a working gate from a broken one?
 
-These are open questions in the instrument itself, listed neutrally. Contributors are invited
-to test each one. Each has a location and a one-line reproduction (run from the repository root).
+A check that cannot fail proves nothing, so the harness ships controls. Each swaps only the
+enforced arm's gate; channel, drift, seed, extractor, metric and corpus are unchanged.
 
-a. **Enforced channel applies no drift.** `falsifier/src/lossy.py`, `LossyEnforcedBackend.compress`:
-   no modal softening or quantity erosion is applied and `drift_rate` is unused, so P1 holds largely
-   by construction. Repro: `python3 -c "from falsifier.src.compression import get_backend as g;print(g('lossy_enforced',drift_rate=0.0).compress('You must pay 100 by Friday.')==g('lossy_enforced',drift_rate=0.9).compress('You must pay 100 by Friday.'))"`
-b. **NLI proxy neutral cap.** `falsifier/src/fidelity.py`, `fidelity_nli_proxy`: returns 0.5 when the
-   commitments contain no listed modal, number or time terms, which caps min-aggregated fidelity at 0.5
-   even for identical text ("have to", "needs to", "at all times" are not recognised). Repro:
-   `python3 -c "from falsifier.src.fidelity import fidelity_nli_proxy as f;s={'you have to log in'};print(f(s,s))"`
-c. **Gate re-injection format.** `falsifier/src/enforcement.py`, `CommitmentGate.compress`: missing
-   commitments are joined lowercase with ". " and prepended before the retry. Open question: does the
-   compressor, and then extraction, recover them? A deterministic stub backend (first call drops
-   everything, later calls echo the input) did recover them in the two cases tried, but the gate still
-   reported `passed=False` for a two-commitment text, so scoring after re-injection is worth testing.
-   Repro: `test_gate_reinjection_is_re_extracted_with_stub_backend` in
-   `falsifier/tests/test_gate_and_fidelity.py`; try other texts and backends.
-d. **Per-chain collapse flag.** `falsifier/src/lineage.py`, `LineageChain.collapse_detected`: three equal
-   output hashes in a row (a stable fixed point) count as collapse. P2 uses the cross-signal check
-   (`check_attractor_collapse`) instead. Repro: run `falsifier/app.py` on any text where the enforced run stabilises.
-e. **Gate fallback.** `falsifier/src/enforcement.py`, `CommitmentGate.compress`: if every attempt scores 0
-   the fallback returns the uncompressed input; with `max_retries=0` the loop never runs and the
-   fallback raises `UnboundLocalError` (a `NameError` subclass; variable `attempt`). Repro:
-   `python3 -c "from falsifier.src.enforcement import CommitmentGate as G;from falsifier.src.compression import get_backend as g;G(g('lossy'),0.6,0).compress('You must pay.',{'you must pay'})"`
-f. **Negation and corpus counts.** `falsifier/src/extraction.py`, `classify_clause`: patterns such as
-   "does not" count descriptive negations as prohibitions. Also, `expected_commitments` counts in
-   `falsifier/corpus/canonical_corpus.json` do not match extractor output and are not checked.
-   Repro: `python3 -c "from falsifier.src.extraction import extract_commitment_texts as e;print(e('The sky does not fall.'))"`
+| Control | Gate | P1 must |
+|---|---|---|
+| negative `noop` | passes channel output through untouched | break (gap is exactly 0) |
+| negative `worsen` | deletes one commitment-bearing sentence from the output | break |
+| positive `oracle` | runs the channel, then restores the original commitments verbatim | hold |
+
+```sh
+python3 -m falsifier.cli --seed 1 --control negative   # exit 0 = both negatives broke P1
+python3 -m falsifier.cli --seed 1 --control positive   # exit 0 = the oracle held P1
+```
+
+If a negative control holds P1, or the positive control breaks it, the harness is broken: please
+open an issue. The tests in `falsifier/tests/test_falsifiability.py` run these across seeds.
+
+## 8. Implementation defects fixed, and open research questions
+
+Each item from the earlier "Known open issues" list a-f was classified. Defects were fixed with a
+regression test; research questions stay open below. Run from the repository root.
+
+### Fixed implementation defects
+
+- **a. Circular enforced channel (fixed).** The enforced arm used `LossyEnforcedBackend`, which applied
+  no modal softening or quantity erosion (`drift_rate` unused), so it could not drift and P1 held by
+  construction. Both arms now use `LossyBackend`. Drift is also keyed to the recursion step, so gate
+  retries face the same drift as the baseline. `LossyEnforcedBackend` is retained only as a legacy,
+  unused class. Tests: `test_both_arms_use_the_same_backend_class`, `test_noop_gate_reproduces_baseline_exactly`.
+- **b (part). NLI proxy was not reflexive (fixed).** Identical commitment sets scored 0.5 when they
+  contained no listed modal/number/time term. `F(S, S)` is now 1.0. Test:
+  `test_identical_commitments_without_listed_terms_score_one`. See open question R2 for the rest.
+- **c. Re-injected commitments were not re-extracted (fixed).** The gate joined lower-case commitments
+  with `". "`, which the segmenter (split at `". "` before an uppercase letter) reads as one merged
+  clause. They are now capitalised and terminated (`format_commitments`). The earlier test passed only
+  because the stub echoed its input. Tests: `test_issue_c_*`.
+- **d (part). Per-chain flag conflated a fixed point with collapse (fixed).** `LineageChain.collapse_detected`
+  is now `fixed_point_detected` (neutral), plus `degenerate_fixed_point(threshold)`; the old name is a
+  deprecated alias and is no longer emitted in JSON. P2 is unchanged. See R3.
+- **e. Gate fallback (fixed).** With every attempt at score 0 the fallback returned the uncompressed
+  input with fidelity 0; with `max_retries=0` it raised `UnboundLocalError`. The gate now always returns
+  one of the compressor's own attempts (best score, earliest on ties) and treats `max_retries` below 1 as a
+  single attempt. (`max_retries` is the attempt budget; the name is legacy.) Tests: `test_issue_e_*`.
+- **f (part). Corpus annotations were never checked (fixed).** `corpus_annotation_mismatches()` lists the
+  signals whose `expected_commitments` disagrees with the extractor; three do (indices 0, 20, 24) and the
+  list is pinned by a test. The annotations are left as written; see R4.
+
+### Open research questions (contributors welcome)
+
+- **R1. What may a gate do?** The real gate can only re-inject and recompress, so its output passes
+  through the lossy channel again. A gate allowed to edit after the channel (the `oracle` control)
+  restores everything. At default settings the real gate does not beat the baseline by 0.1 (see
+  the PR description for numbers); at lower drift it does. Which of these a "commitment gate" should be
+  is undecided. Also open: the gate and the fidelity metric share one extractor, so the gate is scored
+  by the instrument it consults. Does an independent extractor change the result?
+- **R2. Which phrases are commitments for the NLI proxy?** The proxy checks only a listed set of modal,
+  number and time terms. "have to", "needs to", "at all times", and descriptive vs deontic uses are not
+  handled; non-identical sets with no listed term score a neutral 0.5. Repro:
+  `python3 -c "from falsifier.src.fidelity import fidelity_nli_proxy as f;print(f({'you have to log in'},{'you have to log in now'}))"`
+- **R3. What is attractor collapse?** P2 uses a cross-signal check (more than half of the signals end
+  on one output). Whether that is the right definition, and what a per-chain definition should be
+  (a fixed point that has lost the commitments? convergence of distinct signals to a common text?), is open.
+- **R4. Deontic vs descriptive clauses.** `classify_clause` treats "does not", "do not", "always", "never"
+  as commitments even in descriptive sentences ("The sky does not fall", "We are always working to
+  improve"), and misses "will", "are required" (without "to"). Corpus annotations and the extractor
+  disagree on three signals (above). Which is right? Repro:
+  `python3 -c "from falsifier.src.extraction import extract_commitment_texts as e;print(e('The sky does not fall.'))"`
+- **R5. Channel realism and P1 headroom.** The simulator halves the sentence count each step and its
+  drift saturates, so the baseline floors at 0.0 at default settings and P1 cannot hold unless the
+  enforced arm clears 0.1 on its own. P1 also cannot hold when the baseline is near 1.0. How a real
+  model channel behaves is not tested here.
