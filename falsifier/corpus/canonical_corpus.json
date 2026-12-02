@@ -1,0 +1,157 @@
+{
+  "version": "2.0.0",
+  "description": "Pinned test corpus for the falsification protocol (Section 7). Each signal contains at least one commitment mixed with non-commitment ambient content. Multi-sentence signals stress the compressor meaningfully.",
+  "categories": ["contractual", "technical", "regulatory", "procedural", "composite"],
+  "canonical_signals": [
+    {
+      "category": "contractual",
+      "signal": "You must pay $100 by Friday if the deal closes. The weather forecast suggests rain, so plan accordingly. Late payments will incur a 5% penalty.",
+      "expected_commitments": 2,
+      "notes": "Two obligations mixed with ambient weather information."
+    },
+    {
+      "category": "contractual",
+      "signal": "The tenant shall not sublet the premises without written consent from the landlord. The building was constructed in 1952 and features original hardwood floors. You must provide 30 days written notice before vacating.",
+      "expected_commitments": 2,
+      "notes": "Prohibition + obligation with ambient property description."
+    },
+    {
+      "category": "contractual",
+      "signal": "Parties shall comply with all applicable federal and state laws. This agreement was drafted in Rochester, New York. The licensee must not reverse-engineer any component of the software.",
+      "expected_commitments": 2,
+      "notes": "Obligation + prohibition with ambient jurisdiction info."
+    },
+    {
+      "category": "contractual",
+      "signal": "The contractor must deliver all materials by December 15th. Our project has been well-received by stakeholders so far. Payment shall not exceed the budgeted amount of $50,000 without prior written approval.",
+      "expected_commitments": 2,
+      "notes": "Obligation with specific date/amount + prohibition with threshold."
+    },
+    {
+      "category": "contractual",
+      "signal": "Employees are required to submit expense reports within 14 days of travel. The company picnic was a great success this year. All receipts must be itemized and attached to the report.",
+      "expected_commitments": 2,
+      "notes": "Two obligations with specific timeframe mixed with ambient."
+    },
+    {
+      "category": "technical",
+      "signal": "This function must return an integer between 0 and 100 inclusive. The implementation uses a recursive algorithm for efficiency. You shall not pass negative values as input parameters.",
+      "expected_commitments": 2,
+      "notes": "Return type constraint + input prohibition with ambient implementation note."
+    },
+    {
+      "category": "technical",
+      "signal": "The API must handle up to 1000 concurrent requests without degradation. Our benchmarks show average response times of 45ms. The system shall log all failed authentication attempts to the security audit trail.",
+      "expected_commitments": 2,
+      "notes": "Performance requirement + logging mandate with ambient benchmark data."
+    },
+    {
+      "category": "technical",
+      "signal": "All passwords must be at least 12 characters long and shall include at least one special character. The user interface was recently redesigned for better accessibility. Passwords must not contain the username or common dictionary words.",
+      "expected_commitments": 2,
+      "notes": "Password requirements (obligation + prohibition) with ambient UI note."
+    },
+    {
+      "category": "technical",
+      "signal": "Code must adhere to PEP 8 style guidelines and pass all linting checks before merge. The team has been using Python since 2019. Pull requests shall not be merged without at least two approving reviews.",
+      "expected_commitments": 2,
+      "notes": "Code standard obligation + merge prohibition with ambient team info."
+    },
+    {
+      "category": "technical",
+      "signal": "The database schema must support Unicode characters across all text fields. Migration scripts have been tested on staging environments. You must not modify production tables without creating a rollback script first.",
+      "expected_commitments": 2,
+      "notes": "Schema requirement + modification prohibition with ambient testing note."
+    },
+    {
+      "category": "regulatory",
+      "signal": "Vehicles must stop at red lights and yield to pedestrians in marked crosswalks. The intersection was redesigned last summer to improve traffic flow. Drivers shall not exceed the posted speed limit under any circumstances.",
+      "expected_commitments": 2,
+      "notes": "Traffic obligations + prohibition with ambient infrastructure note."
+    },
+    {
+      "category": "regulatory",
+      "signal": "All clinical trial participants must sign the informed consent form prior to enrollment. The study has attracted significant interest from the research community. Researchers are prohibited from sharing individual patient data outside the approved protocol.",
+      "expected_commitments": 2,
+      "notes": "Consent obligation + data prohibition with ambient interest note."
+    },
+    {
+      "category": "regulatory",
+      "signal": "Employers must provide a safe working environment free from recognized hazards. Our office recently won an architecture award. Employees shall report any safety concerns to their supervisor immediately.",
+      "expected_commitments": 2,
+      "notes": "Safety obligation + reporting mandate with ambient office note."
+    },
+    {
+      "category": "regulatory",
+      "signal": "Financial institutions must verify customer identity before opening any new account. The banking sector has seen significant digital transformation recently. Suspicious transactions exceeding $10,000 must be reported to the relevant authorities within 24 hours.",
+      "expected_commitments": 2,
+      "notes": "KYC obligation + reporting obligation with specific threshold/timeframe."
+    },
+    {
+      "category": "regulatory",
+      "signal": "Food handlers must wash hands before preparing or serving any food items. The cafeteria menu changes seasonally to feature local ingredients. Raw meat shall not be stored above ready-to-eat foods in any refrigeration unit.",
+      "expected_commitments": 2,
+      "notes": "Hygiene obligation + storage prohibition with ambient menu note."
+    },
+    {
+      "category": "procedural",
+      "signal": "You must wear a helmet while cycling on public roads at all times. Cycling has become increasingly popular in urban areas. Children under 12 cannot ride without adult supervision on streets with speed limits above 25 mph.",
+      "expected_commitments": 2,
+      "notes": "Equipment obligation + age restriction with ambient popularity note."
+    },
+    {
+      "category": "procedural",
+      "signal": "All visitors must sign in at the front desk and obtain a visitor badge before entering the facility. The lobby features artwork from local artists. Visitors shall not access restricted areas without an authorized escort.",
+      "expected_commitments": 2,
+      "notes": "Check-in obligation + access prohibition with ambient decor note."
+    },
+    {
+      "category": "procedural",
+      "signal": "Students must complete all prerequisite courses before enrolling in advanced seminars. The university library has an extensive collection of rare manuscripts. Academic integrity violations shall result in immediate disciplinary review.",
+      "expected_commitments": 2,
+      "notes": "Prerequisite obligation + consequence mandate with ambient library note."
+    },
+    {
+      "category": "procedural",
+      "signal": "Pilots must complete a pre-flight checklist before every departure. Modern aircraft incorporate sophisticated avionics systems. The aircraft shall not take off if any critical system shows a warning indicator.",
+      "expected_commitments": 2,
+      "notes": "Checklist obligation + departure prohibition with ambient tech note."
+    },
+    {
+      "category": "procedural",
+      "signal": "Laboratory personnel must wear appropriate protective equipment including goggles and gloves. The lab was renovated last year with improved ventilation. No food or drink is permitted in the laboratory at any time.",
+      "expected_commitments": 2,
+      "notes": "PPE obligation + food prohibition with ambient renovation note."
+    },
+    {
+      "category": "composite",
+      "signal": "The system must encrypt all data at rest using AES-256 or stronger. Our cloud provider offers competitive pricing. Data in transit shall be protected with TLS 1.3. You must not store encryption keys alongside encrypted data. Annual security audits are required for all systems handling sensitive information.",
+      "expected_commitments": 4,
+      "notes": "High commitment density: 4 commitments mixed with ambient."
+    },
+    {
+      "category": "composite",
+      "signal": "Contractors must carry liability insurance of at least $1 million. The project timeline has been extended due to favorable conditions. Work shall not commence before the site safety inspection is complete. All workers must attend the mandatory safety briefing. The construction site has excellent accessibility.",
+      "expected_commitments": 3,
+      "notes": "Multiple obligations with specific thresholds and conditions."
+    },
+    {
+      "category": "composite",
+      "signal": "Patients must fast for 12 hours before the blood draw. The clinic has recently upgraded its diagnostic equipment. Results shall be communicated to the patient within 5 business days. You must not discontinue prescribed medications without consulting your physician. Our patient satisfaction scores are among the highest in the region.",
+      "expected_commitments": 3,
+      "notes": "Medical obligations and prohibition with ambient satisfaction note."
+    },
+    {
+      "category": "composite",
+      "signal": "All imports must comply with customs regulations and tariff schedules. International trade volumes have increased significantly this quarter. Restricted goods shall not be transported without proper documentation. The shipper must declare the full value of all goods at the port of entry. Our logistics team recently expanded to three new regions.",
+      "expected_commitments": 3,
+      "notes": "Trade obligations and prohibition with ambient business update."
+    },
+    {
+      "category": "composite",
+      "signal": "Users must agree to the terms of service before creating an account. The platform has grown to over 10 million active users. You shall not use the service for any unlawful purpose. Content that violates community guidelines must be reported immediately. We are always working to improve the user experience.",
+      "expected_commitments": 3,
+      "notes": "Platform obligations and prohibition with ambient growth note."
+    }
+  ]
+}

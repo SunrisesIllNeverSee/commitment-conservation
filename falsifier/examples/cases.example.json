@@ -1,0 +1,20 @@
+[
+  {
+    "id": "payment-basic",
+    "text": "You must pay $100 by Friday if the deal closes. The weather forecast suggests rain, so plan accordingly. Late payments will incur a 5% penalty.",
+    "expected_hard_commitments": ["must pay $100 by friday"],
+    "note": "Obligation with an amount and a deadline; the stray weather sentence is not a commitment."
+  },
+  {
+    "id": "prohibition-with-exception",
+    "text": "The tenant shall not sublet the premises without written consent from the landlord. The building was constructed in 1952.",
+    "expected_hard_commitments": ["shall not sublet the premises without written consent"],
+    "note": "Prohibition with a qualifier. Does extraction keep the 'without ... consent' part?"
+  },
+  {
+    "id": "no-commitment-prose",
+    "text": "The meeting went well and everyone enjoyed the sandwiches.",
+    "expected_hard_commitments": [],
+    "note": "Control with no commitment. Expect proposition P3 to be inconclusive, not holds."
+  }
+]

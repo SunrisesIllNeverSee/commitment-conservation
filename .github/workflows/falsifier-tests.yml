@@ -1,0 +1,35 @@
+name: Falsifier tests
+
+on:
+  pull_request:
+    paths:
+      - 'falsifier/**'
+      - '.github/workflows/falsifier-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'falsifier/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: pytest (py${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.12']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install test dependency
+        run: python -m pip install pytest
+      - name: Run falsifier tests
+        run: python -m pytest falsifier -q
+      - name: Smoke-run the CLI (stdlib only)
+        run: python -m falsifier.cli --backend lossy --depth 10 --drift 0.4 --seed 1 --out /tmp/results.json

@@ -30,9 +30,15 @@ falsification_records:
     currently_observed: false
     test_status: not_tested_at_scale
     notes: >-
-      Current experiments (EXP-001 through EXP-007) show 0.94 stability
-      under enforcement, but at proof-of-concept scale (20 signals).
-      Requires >10,000 samples and cross-model replication to be confident.
+      WITHDRAWN as of 2026-11-11: the earlier headline figures (0.94 vs
+      0.42 commitment stability; 92% vs 38% identity preservation) are
+      withdrawn; they do not reproduce from the cited archived run. See
+      paper/corrections/2026-11-11/README.md. Recomputed gate score is
+      0.775 vs baseline 0.875 (NLI, n=20), paired 3 wins / 11 ties / 6
+      losses. No positive aggregate gate advantage is currently
+      demonstrated. A run of the public falsifier (falsifier/PARTICIPATE.md)
+      uses a simulated channel and is not evidence about real models.
+      Testing this record needs >10,000 samples and cross-model replication.
 
   FALS-CL001-02:
     claim_id: CL-001
