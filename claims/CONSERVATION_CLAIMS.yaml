@@ -32,10 +32,13 @@ claims:
     statement: >-
       C(T(S)) ≈ C(S) with enforcement — commitment content is conserved
       under governed recursive transformative compression.
-    status: OBSERVED
+    # Status changed from OBSERVED to HYPOTHESIS (testable, insufficient evidence)
+    # on 2026-12-02: the figure that supported OBSERVED was withdrawn. The claim
+    # statement is unchanged.
+    status: HYPOTHESIS
     framework_claim_ref: CT-002
     scope: "Text, code, proofs. 100 sentences, 50 code snippets, 25 proofs."
-    evidence_summary: "EXP-001 through EXP-007. 3,950 run entries. 0.94 vs 0.42 stability separation."
+    evidence_summary: "EXP-001 through EXP-007. 3,950 run entries. The earlier 0.94 vs 0.42 stability separation is withdrawn (2026-11-11; see paper/corrections/2026-11-11): it does not reproduce from the cited archived run. Recomputed gate score is 0.775 vs baseline 0.875 (NLI, n=20); no positive aggregate gate advantage is currently demonstrated."
     source: "10.5281/zenodo.20029607"
     dependencies: [CL-002, CL-003]
 
