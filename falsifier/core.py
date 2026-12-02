@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 from .src.compression import get_backend
+from .src.enforcement import CommitmentGate, baseline_compress
 from .src.extraction import extract_commitment_texts
 from .src.lineage import check_attractor_collapse
 from .src.runner import DEFAULT_DEPTH, DEFAULT_TARGET_RATIO, DEFAULT_THRESHOLD, run_recursion
@@ -41,17 +42,32 @@ PROPOSITIONS: Dict[str, str] = {
 }
 
 
-def git_commit() -> str:
-    """Commit of the checkout being run, or 'unknown' (e.g. a zip download)."""
+def git_commit() -> Optional[str]:
+    """Commit sha of this repo's checkout, with '-dirty' if the tree has changes.
+
+    Returns None when not run from a git checkout of this repo (e.g. a zip download,
+    or a package vendored inside some other repository).
+    """
+    here = Path(__file__).resolve().parent
+    repo_root = here.parent
+
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=here, capture_output=True, text=True, timeout=5)
+
     try:
-        out = subprocess.run(
-            ["git", "rev-parse", "HEAD"],
-            cwd=Path(__file__).resolve().parent,
-            capture_output=True, text=True, timeout=5,
-        )
-        return out.stdout.strip() if out.returncode == 0 and out.stdout.strip() else "unknown"
+        top = git("rev-parse", "--show-toplevel")
+        if top.returncode != 0 or Path(top.stdout.strip()).resolve() != repo_root.resolve():
+            return None
+        head = git("rev-parse", "HEAD")
+        if head.returncode != 0 or not head.stdout.strip():
+            return None
+        sha = head.stdout.strip()
+        status = git("status", "--porcelain")
+        if status.returncode == 0 and status.stdout.strip():
+            sha += "-dirty"
+        return sha
     except (OSError, subprocess.SubprocessError):
-        return "unknown"
+        return None
 
 
 def _prop(pid, verdict, reason, baseline=None, enforced=None, gap=None, collapse=None) -> dict:
@@ -172,3 +188,16 @@ def load_cases(path: str) -> List[dict]:
         if not isinstance(c, dict) or not isinstance(c.get("text"), str):
             raise ValueError(f"case #{i} must be an object with a string 'text'")
     return data
+
+
+def final_output_text(signal: str, enforce: bool, depth: int, drift: float, seed: Optional[int],
+                      threshold: float = DEFAULT_THRESHOLD,
+                      target_ratio: float = DEFAULT_TARGET_RATIO) -> str:
+    """Final text after `depth` recursive steps (mirrors run_recursion; lineage keeps only a preview)."""
+    original = extract_commitment_texts(signal)
+    backend = get_backend("lossy_enforced" if enforce else "lossy", drift_rate=drift, seed=seed)
+    gate = CommitmentGate(backend, threshold, 3) if enforce else None
+    text = signal
+    for _ in range(depth):
+        text = gate.compress(text, original, target_ratio).output if gate else baseline_compress(backend, text, target_ratio)
+    return text

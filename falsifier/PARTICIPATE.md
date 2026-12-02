@@ -11,7 +11,7 @@ a "holds" as "the simulator did not refute this", and a "breaks" as a concrete, 
 counterexample to the instrument's own propositions.
 
 The earlier headline figures (0.94 vs 0.42 stability, 92% vs 38% identity preservation) are
-withdrawn as of 2026-11-11; see `paper/corrections/2026-11-11/README.md`.
+covered by a correction notice dated 2026-11-11: `paper/corrections/2026-11-11/README.md`.
 
 ## 1. Get the code at a fixed commit
 
@@ -69,7 +69,7 @@ Verdicts: `holds`, `breaks`, `inconclusive`.
 ```json
 {
   "version": "0.1.0",
-  "commit": "<git sha of the checkout, or 'unknown'>",
+  "commit": "<git sha of this repo's checkout, '-dirty' appended if it has local changes, or null>",
   "seed": 1,
   "backend": "lossy",
   "params": {"depth": 10, "drift": 0.4, "signals": 25, "corpus": "..."},
@@ -126,3 +126,34 @@ useful report; so is an `inconclusive` that shows the instrument cannot decide s
 should.
 
 Report by opening an issue on the repository.
+
+## Known open issues
+
+These are open questions in the instrument itself, listed neutrally. Contributors are invited
+to test each one. Each has a location and a one-line reproduction (run from the repository root).
+
+a. **Enforced channel applies no drift.** `falsifier/src/lossy.py`, `LossyEnforcedBackend.compress`:
+   no modal softening or quantity erosion is applied and `drift_rate` is unused, so P1 holds largely
+   by construction. Repro: `python3 -c "from falsifier.src.compression import get_backend as g;print(g('lossy_enforced',drift_rate=0.0).compress('You must pay 100 by Friday.')==g('lossy_enforced',drift_rate=0.9).compress('You must pay 100 by Friday.'))"`
+b. **NLI proxy neutral cap.** `falsifier/src/fidelity.py`, `fidelity_nli_proxy`: returns 0.5 when the
+   commitments contain no listed modal, number or time terms, which caps min-aggregated fidelity at 0.5
+   even for identical text ("have to", "needs to", "at all times" are not recognised). Repro:
+   `python3 -c "from falsifier.src.fidelity import fidelity_nli_proxy as f;s={'you have to log in'};print(f(s,s))"`
+c. **Gate re-injection format.** `falsifier/src/enforcement.py`, `CommitmentGate.compress`: missing
+   commitments are joined lowercase with ". " and prepended before the retry. Open question: does the
+   compressor, and then extraction, recover them? A deterministic stub backend (first call drops
+   everything, later calls echo the input) did recover them in the two cases tried, but the gate still
+   reported `passed=False` for a two-commitment text, so scoring after re-injection is worth testing.
+   Repro: `test_gate_reinjection_is_re_extracted_with_stub_backend` in
+   `falsifier/tests/test_gate_and_fidelity.py`; try other texts and backends.
+d. **Per-chain collapse flag.** `falsifier/src/lineage.py`, `LineageChain.collapse_detected`: three equal
+   output hashes in a row (a stable fixed point) count as collapse. P2 uses the cross-signal check
+   (`check_attractor_collapse`) instead. Repro: run `falsifier/app.py` on any text where the enforced run stabilises.
+e. **Gate fallback.** `falsifier/src/enforcement.py`, `CommitmentGate.compress`: if every attempt scores 0
+   the fallback returns the uncompressed input; with `max_retries=0` the loop never runs and the
+   fallback raises `UnboundLocalError` (a `NameError` subclass; variable `attempt`). Repro:
+   `python3 -c "from falsifier.src.enforcement import CommitmentGate as G;from falsifier.src.compression import get_backend as g;G(g('lossy'),0.6,0).compress('You must pay.',{'you must pay'})"`
+f. **Negation and corpus counts.** `falsifier/src/extraction.py`, `classify_clause`: patterns such as
+   "does not" count descriptive negations as prohibitions. Also, `expected_commitments` counts in
+   `falsifier/corpus/canonical_corpus.json` do not match extractor output and are not checked.
+   Repro: `python3 -c "from falsifier.src.extraction import extract_commitment_texts as e;print(e('The sky does not fall.'))"`

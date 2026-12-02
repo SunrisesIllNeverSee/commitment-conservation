@@ -135,6 +135,12 @@ def run_comparison(text, num_iterations, drift_rate, seed=None):
     
     # Summary
     final_b = baseline_chain.final_fidelity
+    # Surviving = original commitments still present in the final output text.
+    depth = int(num_iterations)
+    b_surv = len(commitments & extract_commitment_texts(
+        core.final_output_text(text, False, depth, drift_rate, seed)))
+    e_surv = len(commitments & extract_commitment_texts(
+        core.final_output_text(text, True, depth, drift_rate, seed)))
     final_e = enforced_chain.final_fidelity
     gap = final_e - final_b
     props = core.evaluate_propositions([text], int(num_iterations), drift_rate, seed)
@@ -152,7 +158,7 @@ def run_comparison(text, num_iterations, drift_rate, seed=None):
 | | Baseline | Enforced | Gap |
 |---|---|---|---|
 | **Final Fidelity** | {final_b:.3f} | {final_e:.3f} | **{gap:+.3f}** |
-| **Commitments Surviving** | {baseline_chain.records[-1].commitments_found}/{len(commitments)} | {enforced_chain.records[-1].commitments_found}/{len(commitments)} | |
+| **Commitments Surviving** | {b_surv}/{len(commitments)} | {e_surv}/{len(commitments)} | |
 | **Collapse Detected** | {'⚠️ Yes' if baseline_chain.collapse_detected else 'No'} | {'⚠️ Yes' if enforced_chain.collapse_detected else 'No'} | |
 
 {verdict_line}
@@ -165,6 +171,7 @@ def run_comparison(text, num_iterations, drift_rate, seed=None):
 *Scoring: min(Jaccard, Cosine, NLI proxy) — all three must pass.*
 """
     
+    plt.close(fig)  # the Figure object stays valid for gr.Plot; this frees pyplot's registry
     return summary, fig, "\n".join(trace_lines), json.dumps({
         'baseline': baseline_chain.to_dict(),
         'enforced': enforced_chain.to_dict(),

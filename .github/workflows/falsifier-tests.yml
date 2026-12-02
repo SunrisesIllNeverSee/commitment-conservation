@@ -32,4 +32,19 @@ jobs:
       - name: Run falsifier tests
         run: python -m pytest falsifier -q
       - name: Smoke-run the CLI (stdlib only)
-        run: python -m falsifier.cli --backend lossy --depth 10 --drift 0.4 --seed 1 --out /tmp/results.json
+        run: |
+          set +e
+          python -m falsifier.cli --backend lossy --depth 10 --drift 0.4 --seed 1 --out results.json
+          rc=$?
+          set -e
+          # Exit codes 0 (holds), 1 (breaks) and 2 (inconclusive) are all valid outcomes; anything else is a crash.
+          if [ "$rc" -gt 2 ]; then echo "unexpected exit code $rc"; exit 1; fi
+          python - <<'PY'
+          import json
+          d = json.load(open("results.json"))
+          for k in ("version", "commit", "seed", "backend", "params", "propositions"):
+              assert k in d, f"missing key {k}"
+          assert [p["id"] for p in d["propositions"]] == ["P1", "P2", "P3"]
+          assert all(p["verdict"] in ("holds", "breaks", "inconclusive") for p in d["propositions"])
+          print("smoke ok:", d["overall"])
+          PY
