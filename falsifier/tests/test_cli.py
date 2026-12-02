@@ -74,7 +74,7 @@ def test_exit_code_one_when_proposition_breaks(tmp_path):
 
 def test_cases_report_extraction_match(tmp_path):
     rc, r = _run(tmp_path, "--cases", CASES, "--seed", "7")
-    assert rc in (1, 2)  # the no-commitment case makes P3 inconclusive; P1 may break (1)s
+    assert rc in (1, 2)  # the no-commitment case makes P3 inconclusive; P1 may breaks
     by_id = {c["id"]: c for c in r["cases"]}
     assert by_id["payment-basic"]["extraction_matched_expectations"] is True
     assert by_id["no-commitment-prose"]["extraction_matched_expectations"] is True
@@ -86,3 +86,12 @@ def test_case_with_wrong_expectation_reports_missing():
                            depth=3, drift=0.4, seed=1)
     assert c["extraction_matched_expectations"] is False
     assert c["missing_expected"] == ["must never reboot"]
+
+
+def test_exit_codes_pinned_for_fixed_config(tmp_path):
+    """Defaults (depth 10, drift 0.4, corpus): controls behave -> 0; real gate P1 breaks -> 1."""
+    assert main(["--seed", "1", "--control", "positive", "--out", str(tmp_path / "a.json")]) == 0
+    assert main(["--seed", "1", "--control", "negative", "--out", str(tmp_path / "b.json")]) == 0
+    assert main(["--seed", "1", "--control", "all", "--out", str(tmp_path / "c.json")]) == 0
+    rc, r = _run(tmp_path, "--seed", "1")
+    assert rc == 1 and r["propositions"][0]["verdict"] == "breaks"

@@ -172,7 +172,7 @@ regression test; research questions stay open below. Run from the repository roo
   because the stub echoed its input. Tests: `test_issue_c_*`.
 - **d (part). Per-chain flag conflated a fixed point with collapse (fixed).** `LineageChain.collapse_detected`
   is now `fixed_point_detected` (neutral), plus `degenerate_fixed_point(threshold)`; the old name is a
-  deprecated alias and is no longer emitted in JSON. P2 is unchanged. See R3.
+  deprecated alias, still emitted in JSON as `collapse_detected` for one release. P2 is unchanged. See R3.
 - **e. Gate fallback (fixed).** With every attempt at score 0 the fallback returned the uncompressed
   input with fidelity 0; with `max_retries=0` it raised `UnboundLocalError`. The gate now always returns
   one of the compressor's own attempts (best score, earliest on ties) and treats `max_retries` below 1 as a
@@ -185,8 +185,11 @@ regression test; research questions stay open below. Run from the repository roo
 
 - **R1. What may a gate do?** The real gate can only re-inject and recompress, so its output passes
   through the lossy channel again. A gate allowed to edit after the channel (the `oracle` control)
-  restores everything. At default settings the real gate does not beat the baseline by 0.1 (see
-  the PR description for numbers); at lower drift it does. Which of these a "commitment gate" should be
+  restores everything. At default settings (25-signal corpus, depth 10, drift 0.4) the real gate does
+  not beat the baseline by 0.1: baseline 0.0000, enforced 0.0333 (seed 1), 0.0333 (seed 2),
+  0.0200 (seed 3), so P1 breaks. Reproduce with
+  `python3 -m falsifier.cli --depth 10 --drift 0.4 --seed 1 --out results.json` (exit code 1; change
+  `--seed`). At lower drift it holds (seeds 1-3: gap 0.20-0.27 at `--drift 0.0`, 0.32-0.43 at `--drift 0.1`). Which of these a "commitment gate" should be
   is undecided. Also open: the gate and the fidelity metric share one extractor, so the gate is scored
   by the instrument it consults. Does an independent extractor change the result?
 - **R2. Which phrases are commitments for the NLI proxy?** The proxy checks only a listed set of modal,

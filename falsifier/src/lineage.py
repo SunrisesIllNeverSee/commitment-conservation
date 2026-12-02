@@ -122,8 +122,8 @@ class LineageChain:
     @property
     def collapse_detected(self) -> bool:
         """DEPRECATED alias of fixed_point_detected (it conflated a stable fixed
-        point with collapse). Kept so old callers keep working; not emitted in
-        to_dict()."""
+        point with collapse). Kept so old callers keep working; emitted in
+        to_dict() for one release only."""
         return self.fixed_point_detected
 
     def to_dict(self) -> dict:
@@ -138,6 +138,8 @@ class LineageChain:
             'timestamp': self.timestamp,
             'final_fidelity': self.final_fidelity,
             'fixed_point_detected': self.fixed_point_detected,
+            # DEPRECATED duplicate of fixed_point_detected, emitted for one release; it never meant collapse.
+            'collapse_detected': self.fixed_point_detected,
             'records': [r.to_dict() for r in self.records],
         }
     

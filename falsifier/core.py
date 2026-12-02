@@ -209,11 +209,12 @@ def load_cases(path: str) -> List[dict]:
 
 def final_output_text(signal: str, enforce: bool, depth: int, drift: float, seed: Optional[int],
                       threshold: float = DEFAULT_THRESHOLD,
-                      target_ratio: float = DEFAULT_TARGET_RATIO) -> str:
+                      target_ratio: float = DEFAULT_TARGET_RATIO,
+                      control: Optional[str] = None) -> str:
     """Final text after `depth` recursive steps (mirrors run_recursion; lineage keeps only a preview)."""
     original = extract_commitment_texts(signal)
     backend = get_backend("lossy", drift_rate=drift, seed=seed)
-    gate = CommitmentGate(backend, threshold, DEFAULT_MAX_RETRIES) if enforce else None
+    gate = make_gate(backend, control, threshold) if enforce else None
     text = signal
     for _ in range(depth):
         backend.begin_step()

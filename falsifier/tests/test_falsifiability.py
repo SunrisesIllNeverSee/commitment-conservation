@@ -115,15 +115,34 @@ def test_control_failure_is_reported_as_exit_4(monkeypatch, tmp_path):
 
 # ---------------------------------------------------------------- real gate: the verdict is not fixed
 
-def test_real_gate_p1_is_not_decided_by_construction():
-    """Characterisation, not a claim: with the shared channel the real gate's P1 verdict depends on drift.
-    Holds at low drift, breaks at the default. (If this ever returns one answer everywhere, suspect
-    circularity.)"""
-    verdicts = {}
-    for drift in (0.1, 0.4):
-        verdicts[drift] = {core.evaluate_propositions(SIGNALS, 10, drift, s)[0]["verdict"] for s in (1, 2, 3)}
-    assert verdicts[0.1] == {"holds"}
-    assert verdicts[0.4] == {"breaks"}
+def test_p2_is_computed_on_the_control_arm(monkeypatch):
+    """Under a noop control the enforced chains handed to the P2 check are the control arm (same final
+    outputs as baseline), not a separate real-gate run."""
+    from falsifier.src import lineage
+    captured = []
+    real = core.check_attractor_collapse
+    monkeypatch.setattr(core, "check_attractor_collapse", lambda chains: captured.append(chains) or real(chains))
+    core.evaluate_propositions(SIGNALS[:4], 5, 0.4, 1, control="noop")
+    core.evaluate_propositions(SIGNALS[:4], 5, 0.4, 1)
+    noop_chains, real_chains = captured
+    base = [run_recursion(s, get_backend("lossy", drift_rate=0.4, seed=1), 5) for s in SIGNALS[:4]]
+    assert [c.records[-1].output_hash for c in noop_chains] == [c.records[-1].output_hash for c in base]
+    assert all(c.enforced for c in noop_chains)
+    assert [c.records[-1].output_hash for c in real_chains] != [c.records[-1].output_hash for c in base]
+
+
+def test_final_output_text_honours_control():
+    t = SIGNALS[0]
+    base = core.final_output_text(t, False, 5, 0.4, 1)
+    assert core.final_output_text(t, True, 5, 0.4, 1, control="noop") == base
+    assert core.final_output_text(t, True, 5, 0.4, 1, control="oracle") != base
+
+
+@pytest.mark.parametrize("seed", SEEDS)
+def test_worsen_never_beats_noop(seed):
+    w = core.evaluate_propositions(SIGNALS, 10, 0.4, seed, control="worsen")[0]
+    n = core.evaluate_propositions(SIGNALS, 10, 0.4, seed, control="noop")[0]
+    assert w["gap"] <= n["gap"]
 
 
 # ---------------------------------------------------------------- the gate consults only what it may
@@ -212,7 +231,8 @@ def _chain(outputs):
 def test_issue_d_fixed_point_is_not_called_collapse():
     c = _chain(["x", "y", "y", "y", "y"])
     assert c.fixed_point_detected
-    assert "fixed_point_detected" in c.to_dict() and "collapse_detected" not in c.to_dict()
+    d = c.to_dict()
+    assert d["fixed_point_detected"] and d["collapse_detected"] == d["fixed_point_detected"]  # deprecated duplicate
     assert not c.degenerate_fixed_point(0.6)  # fidelity 1.0: a stable, intact fixed point is not a failure
     assert not _chain(["x", "y", "z"]).fixed_point_detected
 

@@ -52,7 +52,12 @@ class NoOpGate:
 
 
 class WorsenGate:
-    """Negative control: compress, then delete one commitment-bearing sentence."""
+    """Negative control: compress, then delete one commitment-bearing sentence.
+
+    If no commitment-bearing sentence remains in the channel output there is
+    nothing to delete and this gate degenerates to NoOpGate for that step.
+    It can therefore never score above NoOpGate on the same channel and seed.
+    """
 
     def __init__(self, backend: CompressionBackend, threshold: float = 0.6, max_retries: int = 3):
         self.backend, self.threshold = backend, threshold
