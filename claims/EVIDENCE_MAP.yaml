@@ -37,7 +37,7 @@ evidence_map:
     confidence: medium
     notes: "Full experimental record. 3,950 run entries across 7 experiments."
     limitations:
-      - "Proof-of-concept scale (20 signals)."
+      - "Proof-of-concept scale (20 signals in EXP-003; 25 in the falsifier corpus v2.0.0)."
       - "No cross-model replication."
       - "9 failure modes discovered."
 
@@ -65,7 +65,7 @@ evidence_map:
     direction: supports
     claims: [CL-001, CL-002]
     confidence: medium
-    notes: "Canonical 20-signal run. Regime classification. 0.94 vs 0.42 separation."
+    notes: "Canonical 20-signal run (EXP-003). Regime classification. The earlier 0.94 vs 0.42 separation is withdrawn (2026-11-11; see paper/corrections/2026-11-11): it does not reproduce from this archived run. The public falsifier corpus (v2.0.0) has 25 signals; it is a separate, simulated test."
     limitations:
       - "Step A Boundary failure mode."
       - "Structural Blindness failure mode."
