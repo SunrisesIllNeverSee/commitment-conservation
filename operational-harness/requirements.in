@@ -1,0 +1,22 @@
+# Direct dependencies of the harness. requirements.txt is the exact lock built from this file:
+#   uv pip compile --universal --python-version 3.12 --no-header requirements.in -o requirements.txt
+# The environment before 2026-12-21 is kept in environment-record/original/.
+transformers>=5.10.0,<6
+torch>=2.6
+spacy>=3.8,<3.9
+matplotlib
+sentencepiece
+dateparser
+numpy>=2
+pandas>=2.2
+scikit-learn>=1.5.0
+pytest>=9.0.3
+# Not imported here. Installed by the packages above, with a floor that clears known advisories.
+pillow>=13.0.0
+urllib3>=2.8.0
+setuptools>=84.1.0
+fsspec>=2026.6.0
+filelock>=4.2.1
+fonttools>=4.60.2
+requests>=2.33.0
+pygments>=2.20.0

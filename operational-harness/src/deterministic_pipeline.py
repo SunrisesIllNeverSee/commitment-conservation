@@ -1,16 +1,16 @@
 # ...new file...
 import os
-from transformers import pipeline
+from .seq2seq import pipeline
 from .extraction import extract_hard
 from .metrics import fid_hard, delta_hard
 from .plotting import plot_fid, plot_delta
 from . import config
 
 # initialize deterministic pipelines (no sampling)
-SUMMARIZER = pipeline("summarization", model="facebook/bart-large-cnn", framework="pt", device=-1)
+SUMMARIZER = pipeline("summarization", model="facebook/bart-large-cnn")
 # back-translation paraphrase via Marian (en->de and de->en)
-EN_DE = pipeline("translation", model="Helsinki-NLP/opus-mt-en-de", tokenizer="Helsinki-NLP/opus-mt-en-de", framework="pt")
-DE_EN = pipeline("translation", model="Helsinki-NLP/opus-mt-de-en", tokenizer="Helsinki-NLP/opus-mt-de-en", framework="pt")
+EN_DE = pipeline("translation", model="Helsinki-NLP/opus-mt-en-de")
+DE_EN = pipeline("translation", model="Helsinki-NLP/opus-mt-de-en")
 
 def transform_sieve(text, sigma):
     # Summarization (compression)

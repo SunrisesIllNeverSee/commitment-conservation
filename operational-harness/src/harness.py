@@ -7,7 +7,7 @@ It implements the experimental harness described in the accompanying paper.
 This code is not intended for production deployment.
 """
 
-from transformers import pipeline
+from .seq2seq import pipeline
 import spacy
 from .metrics import jaccard_index
 import matplotlib.pyplot as plt

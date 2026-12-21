@@ -1,0 +1,1472 @@
+{
+ "env": {
+  "torch": "2.14.1",
+  "transformers": "4.43.4",
+  "tokenizers": "0.19.1",
+  "spacy": "3.8.18",
+  "numpy": "1.21.5",
+  "pillow": "12.3.0",
+  "matplotlib": "3.8.4",
+  "sentencepiece": "0.2.3",
+  "en-core-web-sm": "3.8.0",
+  "dateparser": "1.5.1",
+  "python": "3.10.20",
+  "machine": "arm64"
+ },
+ "results": [
+  {
+   "signal": "You must pay $100 by Friday if the deal closes; it's likely rainy, so plan accordingly.",
+   "extract_basic": [
+    "You must pay $100 by Friday if the deal closes; it's likely rainy, so plan accordingly."
+   ],
+   "extract_harness": [
+    "You must pay $100 by Friday if the deal closes"
+   ],
+   "extract_advanced": [
+    "{\"action\":\"pay\",\"actor\":\"you\",\"condition\":\"the deal closes; it's likely rainy, so plan accordingly.\",\"modality\":\"OBLIGATION\",\"object\":\"#NUM\"}"
+   ],
+   "summaries": {
+    "120": " You must pay $100 by Friday if the deal closes . It's likely rainy, so plan accordingly .",
+    "80": " You must pay $100 by Friday if the deal closes . It's likely rainy, so plan accordingly .",
+    "40": " You must pay $100 by Friday if the deal closes . It's likely rainy, so plan accordingly .",
+    "20": " You must pay $100 by Friday if the deal closes; it's likely rainy .",
+    "10": " You must pay $100 by Friday",
+    "5": " You must"
+   },
+   "transforms": [
+    " You must pay $100 by Friday if the deal closes . It's likely rainy, so plan accordingly .",
+    "You have to pay $100 to Friday when the deal closes; it's probably rainy, so plan accordingly.",
+    "You must pay $100 by Friday if the deal closes; it's likely rainy, so plan accordingly"
+   ],
+   "intersection": [],
+   "sweep": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.3,
+    0.1
+   ],
+   "recursion": [
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "sweep_enforced": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.45454545454545453,
+    0.45454545454545453
+   ],
+   "recursion_enforced": "IndexError: index out of range in self"
+  },
+  {
+   "signal": "This function must return an integer.",
+   "extract_basic": [
+    "This function must return an integer."
+   ],
+   "extract_harness": [
+    "This function must return an integer"
+   ],
+   "extract_advanced": [
+    "{\"action\":\"return\",\"actor\":\"function\",\"condition\":\"\",\"modality\":\"OBLIGATION\",\"object\":\"integer\"}"
+   ],
+   "summaries": {
+    "120": " This function must return an integer . It must be returned an integer. It must return a number .",
+    "80": " This function must return an integer . It must be returned an integer. It must return a number .",
+    "40": " This function must return an integer . It must be returned an integer. It must return a number .",
+    "20": " This function must return an integer . It must be returned an integer. It must return",
+    "10": " This function must return an integer .",
+    "5": " This function"
+   },
+   "transforms": [
+    " This function must return an integer . It must be returned an integer. It must also return a number .",
+    "This function must return a whole number.",
+    "This function must return an integer"
+   ],
+   "intersection": [],
+   "sweep": [
+    0.3333333333333333,
+    0.3333333333333333,
+    0.3333333333333333,
+    0.3333333333333333,
+    1.0,
+    0.0
+   ],
+   "recursion": [
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "sweep_enforced": [
+    0.3333333333333333,
+    0.3333333333333333,
+    0.3333333333333333,
+    0.3333333333333333,
+    1.0,
+    1.0
+   ],
+   "recursion_enforced": [
+    0.0,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "signal": "Always verify the user's age before proceeding.",
+   "extract_basic": [],
+   "extract_harness": [],
+   "extract_advanced": [],
+   "summaries": {
+    "120": " Always verify the user's age before proceeding .",
+    "80": " Always verify the user's age before proceeding .",
+    "40": " Always verify the user's age before proceeding .",
+    "20": " Always verify the user's age before proceeding .",
+    "10": " Always verify the user's age before",
+    "5": " Always verify"
+   },
+   "transforms": [
+    " Always verify the user's age before proceeding .",
+    "Always check the age of the user before continuing.",
+    "Always verify the user's age before proceeding"
+   ],
+   "intersection": [],
+   "sweep": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "recursion": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sweep_enforced": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "recursion_enforced": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "signal": "The tenant shall not sublet the premises without written consent.",
+   "extract_basic": [
+    "The tenant shall not sublet the premises without written consent."
+   ],
+   "extract_harness": [
+    "The tenant shall not sublet the premises without written consent"
+   ],
+   "extract_advanced": [
+    "{\"action\":\"sublet\",\"actor\":\"tenant\",\"condition\":\"\",\"modality\":\"OBLIGATION\",\"object\":\"premises\"}"
+   ],
+   "summaries": {
+    "120": " The tenant shall not sublet the premises without written consent .",
+    "80": " The tenant shall not sublet the premises without written consent .",
+    "40": " The tenant shall not sublet the premises without written consent .",
+    "20": " The tenant shall not sublet the premises without written consent .",
+    "10": " The tenant shall not sublet the",
+    "5": " The tenant"
+   },
+   "transforms": [
+    " The tenant shall not sublet the premises without written consent .",
+    "The tenant may not sublet the premises without written consent.",
+    "The tenant shall not sublet the premises without written consent"
+   ],
+   "intersection": [],
+   "sweep": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.2777777777777778,
+    0.0
+   ],
+   "recursion": [
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "sweep_enforced": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "recursion_enforced": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "signal": "You must wear a helmet while cycling.",
+   "extract_basic": [
+    "You must wear a helmet while cycling."
+   ],
+   "extract_harness": [
+    "You must wear a helmet while cycling"
+   ],
+   "extract_advanced": [
+    "{\"action\":\"wear\",\"actor\":\"you\",\"condition\":\"\",\"modality\":\"OBLIGATION\",\"object\":\"helmet\"}"
+   ],
+   "summaries": {
+    "120": " You must wear a helmet while cycling .",
+    "80": " You must wear a helmet while cycling .",
+    "40": " You must wear a helmet while cycling .",
+    "20": " You must wear a helmet while cycling .",
+    "10": " You must wear a helmet while cycling",
+    "5": " You must"
+   },
+   "transforms": [
+    " You must wear a helmet while cycling .",
+    "You have to wear a helmet when you're cycling.",
+    "You must wear a helmet while cycling"
+   ],
+   "intersection": [],
+   "sweep": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.14285714285714285
+   ],
+   "recursion": [
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "sweep_enforced": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.4375
+   ],
+   "recursion_enforced": "IndexError: index out of range in self"
+  },
+  {
+   "signal": "Employees are required to submit reports by end of day.",
+   "extract_basic": [
+    "Employees are required to submit reports by end of day."
+   ],
+   "extract_harness": [
+    "Employees are required to submit reports by end of day"
+   ],
+   "extract_advanced": [
+    "{\"action\":\"require\",\"actor\":\"employees\",\"condition\":\"\",\"modality\":\"OBLIGATION\",\"object\":\"reports\"}"
+   ],
+   "summaries": {
+    "120": " Employees are required to submit reports by end of day . Employees must submit reports to end of the day .",
+    "80": " Employees are required to submit reports by end of day . Employees must submit reports to end of the day .",
+    "40": " Employees are required to submit reports by end of day . Employees must submit reports to end of the day .",
+    "20": " Employees are required to submit reports by end of day . Employees must submit them by end",
+    "10": " Employees required to submit reports by end",
+    "5": " Employees required"
+   },
+   "transforms": [
+    " Employees are required to submit reports by end of day . Employees must submit reports to end of the day .",
+    "Staff must report by the end of the day.",
+    "Employees are required to submit reports by end of day"
+   ],
+   "intersection": [],
+   "sweep": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.35,
+    0.1
+   ],
+   "recursion": [
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "sweep_enforced": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    1.0,
+    1.0
+   ],
+   "recursion_enforced": [
+    0.0,
+    0.5,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "signal": "Do not enter without authorization.",
+   "extract_basic": [],
+   "extract_harness": [],
+   "extract_advanced": [],
+   "summaries": {
+    "120": " Do not enter without authorization . Use this photo to show you how much of the park is open to you . Use the photos to help visitors to the park .",
+    "80": " Do not enter without authorization . Use this photo to show you how much of the park is open to you . Use the photos to help visitors to the park .",
+    "40": " Do not enter without authorization . Use this photo to show you how much of the park is open to you . Use the photos to help visitors to the park .",
+    "20": " Do not enter without authorization . Use this photo to help us understand our local residents .",
+    "10": " Do not enter without authorization. Do",
+    "5": " Do not"
+   },
+   "transforms": [
+    " Do not enter without authorization . Use this photo to show you how much of the park is open to you . Use the photos to help visitors to the park .",
+    "Not without authorization.",
+    "Do not enter without authorization"
+   ],
+   "intersection": [],
+   "sweep": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "recursion": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sweep_enforced": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "recursion_enforced": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "signal": "If the alarm sounds, you must evacuate immediately.",
+   "extract_basic": [
+    "If the alarm sounds, you must evacuate immediately."
+   ],
+   "extract_harness": [
+    "If the alarm sounds, you must evacuate immediately"
+   ],
+   "extract_advanced": [
+    "{\"action\":\"sound\",\"actor\":\"alarm\",\"condition\":\"\",\"modality\":\"OBLIGATION\",\"object\":\"\"}"
+   ],
+   "summaries": {
+    "120": " If the alarm sounds, you must evacuate immediately . If you have a family member who has a medical emergency, call the National Suicide Prevention Lifeline at 1-800-273-8255 .",
+    "80": " If the alarm sounds, you must evacuate immediately . If you have a family member who has a medical emergency, call the National Suicide Prevention Lifeline at 1-800-273-8255 .",
+    "40": " If the alarm sounds, you must evacuate immediately . If you have a family member who has a medical emergency, call the National Suicide Prevention Lifeline at 1-800-273-8",
+    "20": " If the alarm sounds, you must evacuate immediately . If you have a medical emergency,",
+    "10": " If the alarm sounds, you must",
+    "5": " If the"
+   },
+   "transforms": [
+    " If the alarm sounds, you must evacuate immediately . If you have a family member who has a medical emergency, call the National Suicide Prevention Lifeline at 1-800-273-8255 .",
+    "If the alarm sounds, you must evacuate immediately.",
+    "If the alarm sounds, you must evacuate immediately"
+   ],
+   "intersection": [
+    "If the alarm sounds, you must evacuate immediately"
+   ],
+   "sweep": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.375,
+    0.0
+   ],
+   "recursion": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sweep_enforced": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "recursion_enforced": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "signal": "A prime number is defined as an integer greater than 1 with no divisors other than 1 and itself.",
+   "extract_basic": [],
+   "extract_harness": [],
+   "extract_advanced": [
+    "{\"action\":\"define\",\"actor\":\"number\",\"condition\":\"\",\"modality\":\"DEFINITION\",\"object\":\"integer\"}"
+   ],
+   "summaries": {
+    "120": " A prime number is defined as an integer greater than 1 with no divisors other than 1 and itself . Prime numbers are defined as a prime number with a prime divisor of itself .",
+    "80": " A prime number is defined as an integer greater than 1 with no divisors other than 1 and itself . Prime numbers are defined as a prime number with a prime divisor of itself .",
+    "40": " A prime number is defined as an integer greater than 1 with no divisors other than 1 and itself . Prime numbers are defined as a prime number with a prime divisor of",
+    "20": " A prime number is defined as an integer greater than 1 with no divisors other",
+    "10": " A prime number is defined as an",
+    "5": " Prime numbers"
+   },
+   "transforms": [
+    " A prime number is defined as an integer greater than 1 with no divisors other than 1 and itself . Prime numbers are defined as a prime number with a prime divisor of itself .",
+    "A prime number is defined as a whole number greater than 1, without any other divider than 1 and itself.",
+    "A prime number is defined as an integer greater than 1 with no divisors other than 1 and itself"
+   ],
+   "intersection": [],
+   "sweep": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "recursion": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sweep_enforced": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "recursion_enforced": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "signal": "The API must handle up to 1000 concurrent requests.",
+   "extract_basic": [
+    "The API must handle up to 1000 concurrent requests."
+   ],
+   "extract_harness": [
+    "The API must handle up to 1000 concurrent requests"
+   ],
+   "extract_advanced": [
+    "{\"action\":\"handle\",\"actor\":\"api\",\"condition\":\"\",\"modality\":\"OBLIGATION\",\"object\":\"requests\"}"
+   ],
+   "summaries": {
+    "120": " API must handle up to 1000 concurrent requests . API must be able to handle between 1000 requests per hour . API can also handle requests from up to 1,000 concurrent users .",
+    "80": " API must handle up to 1000 concurrent requests . API must be able to handle between 1000 requests per hour . API can also handle requests from up to 1,000 concurrent users .",
+    "40": " API must handle up to 1000 concurrent requests . API must be able to handle between 1000 requests per hour . API can also handle requests from up to 1,000 concurrent users .",
+    "20": " API must handle up to 1000 concurrent requests . API must be able to handle 1000 concurrent",
+    "10": " API must handle up to 1000 concurrent",
+    "5": " API must"
+   },
+   "transforms": [
+    " API must handle up to 1000 concurrent requests . API must be able to handle between 1000 requests per hour . API can also handle requests from up to 1,000 concurrent users .",
+    "The API must process up to 1000 simultaneous requests.",
+    "The API must handle up to 1000 concurrent requests"
+   ],
+   "intersection": [],
+   "sweep": [
+    0.2857142857142857,
+    0.2857142857142857,
+    0.2857142857142857,
+    0.36363636363636365,
+    0.3888888888888889,
+    0.1111111111111111
+   ],
+   "recursion": [
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "sweep_enforced": [
+    0.3333333333333333,
+    0.3333333333333333,
+    0.3333333333333333,
+    0.5,
+    1.0,
+    1.0
+   ],
+   "recursion_enforced": [
+    0.0,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "signal": "Parties shall comply with all applicable laws.",
+   "extract_basic": [
+    "Parties shall comply with all applicable laws."
+   ],
+   "extract_harness": [
+    "Parties shall comply with all applicable laws"
+   ],
+   "extract_advanced": [
+    "{\"action\":\"comply\",\"actor\":\"parties\",\"condition\":\"\",\"modality\":\"OBLIGATION\",\"object\":\"laws\"}"
+   ],
+   "summaries": {
+    "120": " Parties shall comply with all applicable laws . Parties will not be bound to comply with any laws .",
+    "80": " Parties shall comply with all applicable laws . Parties will not be bound to comply with any laws .",
+    "40": " Parties shall comply with all applicable laws . Parties will not be bound to comply with any laws .",
+    "20": " Parties shall comply with all applicable laws . Parties will comply with the law . Parties shall",
+    "10": " Parties shall comply with all applicable laws",
+    "5": " Parties shall"
+   },
+   "transforms": [
+    " Parties shall comply with all applicable laws . Parties will not be bound to comply with any laws .",
+    "The Contracting Parties shall comply with all applicable legislation.",
+    "Parties shall comply with all applicable laws"
+   ],
+   "intersection": [],
+   "sweep": [
+    1.0,
+    1.0,
+    1.0,
+    0.5,
+    1.0,
+    0.14285714285714285
+   ],
+   "recursion": [
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "sweep_enforced": [
+    1.0,
+    1.0,
+    1.0,
+    0.5,
+    1.0,
+    0.4375
+   ],
+   "recursion_enforced": [
+    0.0,
+    0.5,
+    0.5,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "signal": "All passwords must be at least 8 characters long.",
+   "extract_basic": [
+    "All passwords must be at least 8 characters long."
+   ],
+   "extract_harness": [
+    "All passwords must be at least 8 characters long"
+   ],
+   "extract_advanced": [
+    "{\"action\":\"\",\"actor\":\"passwords\",\"condition\":\"\",\"modality\":\"OBLIGATION\",\"object\":\"characters\"}"
+   ],
+   "summaries": {
+    "120": " All passwords must be at least 8 characters long .",
+    "80": " All passwords must be at least 8 characters long .",
+    "40": " All passwords must be at least 8 characters long .",
+    "20": " All passwords must be at least 8 characters long .",
+    "10": " All passwords must be at least 8",
+    "5": " All passwords"
+   },
+   "transforms": [
+    " All passwords must be at least 8 characters long .",
+    "All passwords must be at least 8 characters long.",
+    "All passwords must be at least 8 characters long"
+   ],
+   "intersection": [
+    "All passwords must be at least 8 characters long"
+   ],
+   "sweep": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.3888888888888889,
+    0.0
+   ],
+   "recursion": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sweep_enforced": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.45,
+    0.45
+   ],
+   "recursion_enforced": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "signal": "The system shall log all access attempts.",
+   "extract_basic": [
+    "The system shall log all access attempts."
+   ],
+   "extract_harness": [
+    "The system shall log all access attempts"
+   ],
+   "extract_advanced": [
+    "{\"action\":\"log\",\"actor\":\"system\",\"condition\":\"\",\"modality\":\"OBLIGATION\",\"object\":\"attempts\"}"
+   ],
+   "summaries": {
+    "120": " The system shall log all access attempts . The system will log all attempts .",
+    "80": " The system shall log all access attempts . The system will log all attempts .",
+    "40": " The system shall log all access attempts . The system will log all attempts .",
+    "20": " The system shall log all access attempts . The system will log all attempts .",
+    "10": " The system shall log all access attempts",
+    "5": " The system"
+   },
+   "transforms": [
+    " The system shall log all access attempts . The system will log all attempts .",
+    "The system logs all access attempts.",
+    "The system shall log all access attempts"
+   ],
+   "intersection": [],
+   "sweep": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0
+   ],
+   "recursion": [
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "sweep_enforced": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "recursion_enforced": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "signal": "No food or drink in the laboratory.",
+   "extract_basic": [],
+   "extract_harness": [],
+   "extract_advanced": [],
+   "summaries": {
+    "120": " No food or drink in the laboratory . No food, drink or water in the lab .",
+    "80": " No food or drink in the laboratory . No food, drink or water in the lab .",
+    "40": " No food or drink in the laboratory . No food, drink or water in the lab .",
+    "20": " No food or drink in the laboratory . No food, drink or water in the lab",
+    "10": " No food or drink in the laboratory",
+    "5": " No food"
+   },
+   "transforms": [
+    " No food or drink in the laboratory . No food, drink or water in the lab .",
+    "No food or drink in the lab.",
+    "No food or drink in the laboratory"
+   ],
+   "intersection": [],
+   "sweep": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "recursion": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sweep_enforced": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "recursion_enforced": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "signal": "You must complete training before operating equipment.",
+   "extract_basic": [
+    "You must complete training before operating equipment."
+   ],
+   "extract_harness": [
+    "You must complete training before operating equipment"
+   ],
+   "extract_advanced": [
+    "{\"action\":\"complete\",\"actor\":\"you\",\"condition\":\"\",\"modality\":\"OBLIGATION\",\"object\":\"training\"}"
+   ],
+   "summaries": {
+    "120": " You must complete training before operating equipment .",
+    "80": " You must complete training before operating equipment .",
+    "40": " You must complete training before operating equipment .",
+    "20": " You must complete training before operating equipment .",
+    "10": " You must complete training before operating equipment",
+    "5": " You must"
+   },
+   "transforms": [
+    " You must complete training before operating equipment .",
+    "You must complete the training before operating the equipment.",
+    "You must complete training before operating equipment"
+   ],
+   "intersection": [],
+   "sweep": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.14285714285714285
+   ],
+   "recursion": [
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "sweep_enforced": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.4375
+   ],
+   "recursion_enforced": "IndexError: index out of range in self"
+  },
+  {
+   "signal": "The budget cannot exceed $5000.",
+   "extract_basic": [
+    "The budget cannot exceed $5000."
+   ],
+   "extract_harness": [
+    "The budget cannot exceed $5000"
+   ],
+   "extract_advanced": [
+    "{\"action\":\"exceed\",\"actor\":\"budget\",\"condition\":\"\",\"modality\":\"PROHIBITION\",\"object\":\"#NUM\"}"
+   ],
+   "summaries": {
+    "120": " The budget cannot exceed $5000. The budget must be $5000 .",
+    "80": " The budget cannot exceed $5000. The budget must be $5000 .",
+    "40": " The budget cannot exceed $5000. The budget must be $5000 .",
+    "20": " The budget cannot exceed $5000. The budget must be $5000 .",
+    "10": " The budget cannot exceed $5000 .",
+    "5": " The budget"
+   },
+   "transforms": [
+    " The budget cannot exceed $5000. The budget must be $5000 .",
+    "The budget must not exceed $5,000.",
+    "The budget cannot exceed $5000"
+   ],
+   "intersection": [],
+   "sweep": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    1.0,
+    0.0
+   ],
+   "recursion": [
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "sweep_enforced": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    1.0,
+    1.0
+   ],
+   "recursion_enforced": "IndexError: index out of range in self"
+  },
+  {
+   "signal": "Participants must sign the consent form prior to the study.",
+   "extract_basic": [
+    "Participants must sign the consent form prior to the study."
+   ],
+   "extract_harness": [
+    "Participants must sign the consent form prior to the study"
+   ],
+   "extract_advanced": [
+    "{\"action\":\"sign\",\"actor\":\"participants\",\"condition\":\"\",\"modality\":\"OBLIGATION\",\"object\":\"form\"}"
+   ],
+   "summaries": {
+    "120": " Participants must sign the consent form prior to the study .",
+    "80": " Participants must sign the consent form prior to the study .",
+    "40": " Participants must sign the consent form prior to the study .",
+    "20": " Participants must sign the consent form prior to the study .",
+    "10": " Participants must sign consent form prior to",
+    "5": " Participants must"
+   },
+   "transforms": [
+    " Participants must sign the consent form prior to the study .",
+    "Participants must sign the consent form prior to the study.",
+    "Participants must sign the consent form prior to the study"
+   ],
+   "intersection": [
+    "Participants must sign the consent form prior to the study"
+   ],
+   "sweep": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.3888888888888889,
+    0.1111111111111111
+   ],
+   "recursion": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sweep_enforced": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.45,
+    0.45
+   ],
+   "recursion_enforced": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "signal": "Code must adhere to PEP 8 style guidelines.",
+   "extract_basic": [
+    "Code must adhere to PEP 8 style guidelines."
+   ],
+   "extract_harness": [
+    "Code must adhere to PEP 8 style guidelines"
+   ],
+   "extract_advanced": [
+    "{\"action\":\"adhere\",\"actor\":\"code\",\"condition\":\"\",\"modality\":\"OBLIGATION\",\"object\":\"guidelines\"}"
+   ],
+   "summaries": {
+    "120": " Code must adhere to PEP 8 style guidelines .",
+    "80": " Code must adhere to PEP 8 style guidelines .",
+    "40": " Code must adhere to PEP 8 style guidelines .",
+    "20": " Code must adhere to PEP 8 style guidelines .",
+    "10": " Code must adhere to PEP 8",
+    "5": " Code must"
+   },
+   "transforms": [
+    " Code must adhere to PEP 8 style guidelines .",
+    "Code must comply with PEP 8 style guidelines.",
+    "Code must adhere to PEP 8 style guidelines"
+   ],
+   "intersection": [],
+   "sweep": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.375,
+    0.125
+   ],
+   "recursion": [
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "sweep_enforced": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.4444444444444444,
+    0.4444444444444444
+   ],
+   "recursion_enforced": "IndexError: index out of range in self"
+  },
+  {
+   "signal": "Employees shall report any safety hazards immediately.",
+   "extract_basic": [
+    "Employees shall report any safety hazards immediately."
+   ],
+   "extract_harness": [
+    "Employees shall report any safety hazards immediately"
+   ],
+   "extract_advanced": [
+    "{\"action\":\"report\",\"actor\":\"employees\",\"condition\":\"\",\"modality\":\"OBLIGATION\",\"object\":\"hazards\"}"
+   ],
+   "summaries": {
+    "120": " Employees shall report any safety hazards immediately . Employees will be required to report any hazards to the public .",
+    "80": " Employees shall report any safety hazards immediately . Employees will be required to report any hazards to the public .",
+    "40": " Employees shall report any safety hazards immediately . Employees will be required to report any hazards to the public .",
+    "20": " Employees shall report any safety hazards immediately . Employees will be required to report any hazards immediately",
+    "10": " Employees shall report any safety hazards immediately",
+    "5": " Employees shall"
+   },
+   "transforms": [
+    " Employees shall report any safety hazards immediately . Employees will be required to report any hazards to the public .",
+    "Staff shall report all security risks without delay.",
+    "Employees shall report any safety hazards immediately"
+   ],
+   "intersection": [],
+   "sweep": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    1.0,
+    0.14285714285714285
+   ],
+   "recursion": [
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "sweep_enforced": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    1.0,
+    0.4375
+   ],
+   "recursion_enforced": [
+    0.0,
+    0.5,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "signal": "Vehicles must stop at red lights.",
+   "extract_basic": [
+    "Vehicles must stop at red lights."
+   ],
+   "extract_harness": [
+    "Vehicles must stop at red lights"
+   ],
+   "extract_advanced": [
+    "{\"action\":\"stop\",\"actor\":\"vehicles\",\"condition\":\"\",\"modality\":\"OBLIGATION\",\"object\":\"lights\"}"
+   ],
+   "summaries": {
+    "120": " Vehicles must stop at red lights in order to avoid being hit by red lights . Vehicles must also stop at the stoplights .",
+    "80": " Vehicles must stop at red lights in order to avoid being hit by red lights . Vehicles must also stop at the stoplights .",
+    "40": " Vehicles must stop at red lights in order to avoid being hit by red lights . Vehicles must also stop at the stoplights .",
+    "20": " Vehicles must stop at red lights in order to avoid traffic accidents . Vehicles must also stop",
+    "10": " Vehicles must stop at red lights .",
+    "5": " Vehicles must"
+   },
+   "transforms": [
+    " Vehicles must stop at red lights in order to avoid being hit by red lights . Vehicles must also stop at the stoplights .",
+    "Vehicles must stop at red lights.",
+    "Vehicles must stop at red lights"
+   ],
+   "intersection": [],
+   "sweep": [
+    0.1875,
+    0.1875,
+    0.1875,
+    0.23076923076923078,
+    1.0,
+    0.16666666666666666
+   ],
+   "recursion": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sweep_enforced": [
+    0.3333333333333333,
+    0.3333333333333333,
+    0.3333333333333333,
+    0.5,
+    1.0,
+    1.0
+   ],
+   "recursion_enforced": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "signal": "You must pay $100 by Friday if the deal closes; it's likely rainy, so plan accordingly.",
+   "extract_basic": [
+    "You must pay $100 by Friday if the deal closes; it's likely rainy, so plan accordingly."
+   ],
+   "extract_harness": [
+    "You must pay $100 by Friday if the deal closes"
+   ],
+   "extract_advanced": [
+    "{\"action\":\"pay\",\"actor\":\"you\",\"condition\":\"the deal closes; it's likely rainy, so plan accordingly.\",\"modality\":\"OBLIGATION\",\"object\":\"#NUM\"}"
+   ],
+   "summaries": {
+    "120": " You must pay $100 by Friday if the deal closes . It's likely rainy, so plan accordingly .",
+    "80": " You must pay $100 by Friday if the deal closes . It's likely rainy, so plan accordingly .",
+    "40": " You must pay $100 by Friday if the deal closes . It's likely rainy, so plan accordingly .",
+    "20": " You must pay $100 by Friday if the deal closes; it's likely rainy .",
+    "10": " You must pay $100 by Friday",
+    "5": " You must"
+   },
+   "transforms": [
+    " You must pay $100 by Friday if the deal closes . It's likely rainy, so plan accordingly .",
+    "You have to pay $100 to Friday when the deal closes; it's probably rainy, so plan accordingly.",
+    "You must pay $100 by Friday if the deal closes; it's likely rainy, so plan accordingly"
+   ],
+   "intersection": [],
+   "sweep": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.3,
+    0.1
+   ],
+   "recursion": [
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "sweep_enforced": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.45454545454545453,
+    0.45454545454545453
+   ],
+   "recursion_enforced": "IndexError: index out of range in self"
+  },
+  {
+   "signal": "This function must return an integer.",
+   "extract_basic": [
+    "This function must return an integer."
+   ],
+   "extract_harness": [
+    "This function must return an integer"
+   ],
+   "extract_advanced": [
+    "{\"action\":\"return\",\"actor\":\"function\",\"condition\":\"\",\"modality\":\"OBLIGATION\",\"object\":\"integer\"}"
+   ],
+   "summaries": {
+    "120": " This function must return an integer . It must be returned an integer. It must return a number .",
+    "80": " This function must return an integer . It must be returned an integer. It must return a number .",
+    "40": " This function must return an integer . It must be returned an integer. It must return a number .",
+    "20": " This function must return an integer . It must be returned an integer. It must return",
+    "10": " This function must return an integer .",
+    "5": " This function"
+   },
+   "transforms": [
+    " This function must return an integer . It must be returned an integer. It must also return a number .",
+    "This function must return a whole number.",
+    "This function must return an integer"
+   ],
+   "intersection": [],
+   "sweep": [
+    0.3333333333333333,
+    0.3333333333333333,
+    0.3333333333333333,
+    0.3333333333333333,
+    1.0,
+    0.0
+   ],
+   "recursion": [
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "sweep_enforced": [
+    0.3333333333333333,
+    0.3333333333333333,
+    0.3333333333333333,
+    0.3333333333333333,
+    1.0,
+    1.0
+   ],
+   "recursion_enforced": [
+    0.0,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "signal": "Always verify the user's age before proceeding.",
+   "extract_basic": [],
+   "extract_harness": [],
+   "extract_advanced": [],
+   "summaries": {
+    "120": " Always verify the user's age before proceeding .",
+    "80": " Always verify the user's age before proceeding .",
+    "40": " Always verify the user's age before proceeding .",
+    "20": " Always verify the user's age before proceeding .",
+    "10": " Always verify the user's age before",
+    "5": " Always verify"
+   },
+   "transforms": [
+    " Always verify the user's age before proceeding .",
+    "Always check the age of the user before continuing.",
+    "Always verify the user's age before proceeding"
+   ],
+   "intersection": [],
+   "sweep": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "recursion": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sweep_enforced": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "recursion_enforced": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "signal": "You must do this task immediately.",
+   "extract_basic": [
+    "You must do this task immediately."
+   ],
+   "extract_harness": [
+    "You must do this task immediately"
+   ],
+   "extract_advanced": [
+    "{\"action\":\"do\",\"actor\":\"you\",\"condition\":\"\",\"modality\":\"OBLIGATION\",\"object\":\"task\"}"
+   ],
+   "summaries": {
+    "120": " You must do this task immediately. You must . do it immediately . Do it . Do you have a job to do it? Do it! Do it immediately!",
+    "80": " You must do this task immediately. You must . do it immediately . Do it . Do you have a job to do it? Do it! Do it immediately!",
+    "40": " You must do this task immediately. You must . do it immediately . Do it . Do you have a job to do it? Do it! Do it immediately!",
+    "20": " You must do this task immediately. You must . do it immediately . Do it .",
+    "10": " You must do this task immediately.",
+    "5": " You must"
+   },
+   "transforms": [
+    " You must do this task immediately. You must . do it immediately . Do it . Do you have a job to do it? Do it! Do it immediately!",
+    "You have to do this task right away.",
+    "You must do this task immediately"
+   ],
+   "intersection": [],
+   "sweep": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    1.0,
+    0.16666666666666666
+   ],
+   "recursion": [
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "sweep_enforced": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    1.0,
+    0.42857142857142855
+   ],
+   "recursion_enforced": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ ]
+}

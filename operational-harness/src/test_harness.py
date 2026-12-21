@@ -6,7 +6,7 @@
 
 import os
 import json
-from transformers import pipeline
+from .seq2seq import pipeline
 import spacy
 import matplotlib.pyplot as plt
 from typing import List, Set
