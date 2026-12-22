@@ -63,12 +63,16 @@ A representative sample output is included locally in `outputs/sample_run/`.
 ## Primary Runner
 
 ```bash
-# Install dependencies
+# Install dependencies (Python 3.10; the pandas pin has no build for a newer version)
 pip install -r requirements.txt
 
 # Run the primary experimental harness
 python run_convergence_v2.py
 ```
+
+The published pins were scikit-learn 1.0.2 and pytest 7.1.2. They are kept in
+[`../operational-harness/environment-record/original/paper_harness.requirements.txt.original`](../operational-harness/environment-record/original/paper_harness.requirements.txt.original).
+On 2026-12-22 the working file moved to patched versions of those two; recorded outputs and figures are identical.
 
 Key configuration flags at the top of `run_convergence_v2.py`:
 
