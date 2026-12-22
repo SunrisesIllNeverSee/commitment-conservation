@@ -49,12 +49,28 @@ jobs:
         run: |
           python operational-harness/environment-record/record_outputs.py operational-harness corpus/canonical_corpus.json "$RUNNER_TEMP/new.json" > "$RUNNER_TEMP/record.log" 2>&1 || { tail -40 "$RUNNER_TEMP/record.log"; exit 1; }
           python operational-harness/environment-record/compare_outputs.py operational-harness/environment-record/baseline.json "$RUNNER_TEMP/new.json"
-      - uses: actions/setup-python@v7
-        id: paper
+
+  paper-regression:
+    name: paper-regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v7
         with:
-          python-version: '3.10'
-      - name: Paper harness in its own environment
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.10'       # its pandas pin has no build for a newer Python
+      - name: Install the paper harness environment
         run: |
-          "${{ steps.paper.outputs.python-path }}" -m venv "$RUNNER_TEMP/paper"
-          "$RUNNER_TEMP/paper/bin/pip" install -q --extra-index-url https://download.pytorch.org/whl/cpu -r paper_harness/requirements.txt
-          cd . && "$RUNNER_TEMP/paper/bin/python" -m pytest paper_harness/tests -q
+          python -m pip install --extra-index-url https://download.pytorch.org/whl/cpu -r paper_harness/requirements.txt
+          python -m pip install https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+          python -m pip check
+      - name: Paper harness tests
+        run: python -m pytest paper_harness/tests -q
+      - name: Harness outputs are identical in this environment
+        run: |
+          python operational-harness/environment-record/record_outputs.py operational-harness corpus/canonical_corpus.json "$RUNNER_TEMP/new.json" > "$RUNNER_TEMP/record.log" 2>&1 || { tail -40 "$RUNNER_TEMP/record.log"; exit 1; }
+          python operational-harness/environment-record/compare_outputs.py operational-harness/environment-record/baseline.json "$RUNNER_TEMP/new.json"
