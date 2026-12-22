@@ -44,6 +44,8 @@ MPLBACKEND=Agg python -m pytest tests/test_full_harness.py -q
 
 ## Environment
 
+> Since 2026-12-21 the harness needs Python 3.12 and the locked `operational-harness/requirements.txt`. Its outputs are identical to the original environment's: see `operational-harness/environment-record/README.md`. The details below describe the January 2026 run.
+
 - **Python**: 3.9.6 (virtual environment at `.venv/`)
 - **Key dependencies**: transformers, spacy, matplotlib, pytest
 - **Matplotlib backend**: Agg (non-GUI, CI-friendly)
